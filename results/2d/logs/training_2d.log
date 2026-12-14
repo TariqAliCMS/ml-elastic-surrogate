@@ -1,0 +1,13 @@
+train 802 test 401 grid (128, 128)
+epoch    0  train 0.0628  test rel. error 0.0357
+epoch   10  train 0.0234  test rel. error 0.0108
+epoch   20  train 0.0105  test rel. error 0.0115
+epoch   30  train 0.0147  test rel. error 0.0147
+epoch   40  train 0.0055  test rel. error 0.0093
+epoch   50  train 0.0042  test rel. error 0.0069
+epoch   60  train 0.0039  test rel. error 0.0051
+epoch   70  train 0.0014  test rel. error 0.0019
+epoch   80  train 0.0010  test rel. error 0.0013
+epoch   90  train 0.0009  test rel. error 0.0009
+epoch   99  train 0.0007  test rel. error 0.0008
+wrote ../models/surr_c5/fno.bin

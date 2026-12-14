@@ -1,0 +1,9 @@
+bin/
+runs/
+__pycache__/
+*.bin.tmp
+conf.*
+prof_gp.*
+1Dprof.*
+2Dprof.*
+elastic_data.bin

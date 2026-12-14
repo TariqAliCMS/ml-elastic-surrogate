@@ -1,0 +1,14 @@
+train 300 test 30 grid (32, 32, 32)
+epoch    0  train 0.0419  test 0.0425  313s
+epoch    5  train 0.0095  test 0.0115  1851s
+epoch   10  train 0.0094  test 0.0080  3389s
+epoch   15  train 0.0067  test 0.0087  4266s
+epoch   20  train 0.0078  test 0.0060  4951s
+epoch   25  train 0.0039  test 0.0042  6485s
+epoch   30  train 0.0049  test 0.0056  8024s
+epoch   35  train 0.0037  test 0.0041  9559s
+epoch   40  train 0.0015  test 0.0022  11092s
+epoch   45  train 0.0016  test 0.0016  12631s
+epoch   50  train 0.0021  test 0.0014  14167s
+epoch   55  train 0.0011  test 0.0013  15700s
+epoch   59  train 0.0011  test 0.0013  16932s

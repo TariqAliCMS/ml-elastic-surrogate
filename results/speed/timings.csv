@@ -1,0 +1,5 @@
+case,grid,steps,mode,total_s,elastic_ms_per_step,iterations_per_step
+2d,512x512,20000,solver,393.9,18.41,11.02
+2d,512x512,20000,network,174.8,7.47,0.00
+3d,128x128x128,3000,solver,1290.0,416.08,16.79
+3d,128x128x128,3000,network,143.1,33.99,0.00
