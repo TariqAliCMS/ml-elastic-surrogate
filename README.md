@@ -205,20 +205,9 @@ elastic driving force for 3000 steps (6000 for the long run) comes from the netw
 any error that accumulated would show up as a different precipitate.
 
 The reference case is c₀ = 0.35, μp/μm = 5, Az = 3.3, ν = 0.3, misfit 0.003, one
-precipitate of initial radius 16 cells. Each other case changes one thing. For each case:
-final radius R (solver → network), cells differing, and run time (solver → network):
+precipitate of initial radius 16 cells. Each other case changes one thing:
 
-- **Reference:** R 42.15 → 42.14, **0.19 %** of cells differ; 1294 → 187 s (6.9× faster).
-- **Supersaturation c₀ = 0.25:** R 29.47 → 29.45, **0.36 %**; 1134 → 187 s (6.1×).
-- **Supersaturation c₀ = 0.45:** R 53.86 → 53.86, **0.53 %**; 1357 → 188 s (7.2×).
-- **Run length 6000 steps:** R 51.11 → 51.11, **0.55 %**; 2477 → 374 s (6.6×).
-- **Misfit 0.002:** R 45.23 → 45.24, **0.15 %**; 1240 → 188 s (6.6×).
-- **Misfit 0.005:** R 30.61 → 30.23, **3.84 %**; 1223 → 188 s (6.5×).
-- **Stiffness ratio μp/μm = 2:** R 45.23 → 45.23, **0.29 %**; 666 → 188 s (3.5×).
-- **Stiffness ratio μp/μm = 10:** R 37.01 → 36.18, **6.55 %**; 2064 → 188 s (11.0×).
-- **Anisotropy Az = 2:** R 41.52 → 41.53, **0.43 %**; 1274 → 188 s (6.8×).
-- **Isotropic, Az = 1:** R 41.13 → 41.25, **1.11 %**; 1263 → 188 s (6.7×).
-- **Two precipitates along [110]:** R 47.09 → 47.15, **2.98 %**; 1281 → 187 s (6.8×).
+<p align="center"><img src="figures/fig2_cases_table.png" width="85%"></p>
 
 - R is the equivalent radius in cells (for two precipitates, of the total volume).
 - "Cells differ" counts grid cells inside the precipitate (φ > 0.5) in one run but not in
