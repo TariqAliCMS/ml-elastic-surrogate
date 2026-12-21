@@ -102,7 +102,11 @@ network for thousands of steps still matches the solver.
 
 **Architecture.** The FNO is written from scratch, in PyTorch for training and in CUDA
 for inference inside the simulation. It maps the input fields to the displacement in
-four steps.
+four steps:
+
+<p align="center"><img src="figures/fig0_fno_architecture.png" width="100%"></p>
+
+The equations of each step:
 
 *Step 1 — input.* At every grid point **x** the network gets the interpolated phase field
 and the three material constants, which are the same at every point:
