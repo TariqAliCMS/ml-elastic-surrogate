@@ -207,7 +207,7 @@ any error that accumulated would show up as a different precipitate.
 The reference case is c₀ = 0.35, μp/μm = 5, Az = 3.3, ν = 0.3, misfit 0.003, one
 precipitate of initial radius 16 cells. Each other case changes one thing:
 
-<p align="center"><img src="figures/fig2_cases_table.png" width="85%"></p>
+<p align="center"><img src="figures/fig2_results_table.png" width="85%"></p>
 
 - R is the equivalent radius in cells (for two precipitates, of the total volume).
 - "Cells differ" counts grid cells inside the precipitate (φ > 0.5) in one run but not in
