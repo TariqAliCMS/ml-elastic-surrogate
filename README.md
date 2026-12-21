@@ -30,16 +30,16 @@ geometry nor this run was used for training.*
 Eleven full 3D simulations (128³) were run twice from the same initial state, once with
 the iterative solver and once with the network. None of these runs was used for training.
 
-| | |
-|---|---|
-| Cases within about 1 % of the solver (cells in the wrong phase at the final step) | **9 of 11** |
-| Reference case: final radius, solver / network | 42.15 / 42.14 cells (0.19 % of cells differ) |
-| Two precipitates: volumes, solver / network | 216 255 + 216 255 / 216 912 + 217 564 cells |
-| Strain error on 200 unseen random microstructures (1–5 particles, random material) | **1.94 %** |
-| Strain error on the microstructures of the 11 test runs | **0.35–2.8 %** |
-| Elastic solve per time step, solver / network | 208–674 ms / **48.5 ms** |
-| **Speed-up of the whole simulation** | **3.5–11×, typically 6.5–7×** |
-| Weakest cases | stiffness ratio 10 (6.5 % of cells differ), misfit 0.005 (3.8 %) |
+- **Accuracy:** 9 of the 11 runs stay within about 1 % of the solver (cells in the
+  wrong phase at the final step). In the reference case the final radius is 42.15 cells
+  with the solver and 42.14 with the network (0.19 % of cells differ).
+- **Two precipitates:** 216 255 + 216 255 cells with the solver, 216 912 + 217 564 with
+  the network.
+- **Elastic field:** strain error 1.94 % on 200 unseen random microstructures (1–5
+  particles, random material), and 0.35–2.8 % on the microstructures of the 11 test runs.
+- **Speed:** the elastic solve takes 48.5 ms per time step instead of 208–674 ms, and the
+  **whole simulation runs 3.5–11× faster, typically 6.5–7×**.
+- **Weakest cases:** stiffness ratio 10 (6.5 % of cells differ) and misfit 0.005 (3.8 %).
 
 The trained network is kept with the (non-public) code.
 
@@ -62,11 +62,9 @@ method (Moulinec–Suquet type):
 In 3D one iteration costs about 25 ms at 128³ (double-precision FFTs), and the number of
 iterations grows with the stiffness contrast:
 
-| Stiffness ratio μp/μm | Iterations per time step | Elastic time per step |
-|---|---|---|
-| 2 | 8.0 | 208 ms |
-| 5 | 16.8 | 417 ms |
-| 10 | 27.6 | 674 ms |
+- μp/μm = 2: 8.0 iterations, 208 ms per time step;
+- μp/μm = 5: 16.8 iterations, 417 ms per time step;
+- μp/μm = 10: 27.6 iterations, 674 ms per time step.
 
 With a stiff precipitate almost the whole simulation is spent in this loop.
 
@@ -207,21 +205,20 @@ elastic driving force for 3000 steps (6000 for the long run) comes from the netw
 any error that accumulated would show up as a different precipitate.
 
 The reference case is c₀ = 0.35, μp/μm = 5, Az = 3.3, ν = 0.3, misfit 0.003, one
-precipitate of initial radius 16 cells. Each other case changes one thing:
+precipitate of initial radius 16 cells. Each other case changes one thing. For each case:
+final radius R (solver → network), cells differing, and run time (solver → network):
 
-| case | changed | solver R | network R | cells differ | run time solver → network | speed-up |
-|---|---|---|---|---|---|---|
-| reference | – | 42.15 | 42.14 | **0.19 %** | 1294 → 187 s | 6.9× |
-| c₀ = 0.25 | supersaturation | 29.47 | 29.45 | **0.36 %** | 1134 → 187 s | 6.1× |
-| c₀ = 0.45 | supersaturation | 53.86 | 53.86 | **0.53 %** | 1357 → 188 s | 7.2× |
-| 6000 steps | run length | 51.11 | 51.11 | **0.55 %** | 2477 → 374 s | 6.6× |
-| misfit 0.002 | misfit | 45.23 | 45.24 | **0.15 %** | 1240 → 188 s | 6.6× |
-| misfit 0.005 | misfit | 30.61 | 30.23 | **3.84 %** | 1223 → 188 s | 6.5× |
-| μp/μm = 2 | stiffness ratio | 45.23 | 45.23 | **0.29 %** | 666 → 188 s | 3.5× |
-| μp/μm = 10 | stiffness ratio | 37.01 | 36.18 | **6.55 %** | 2064 → 188 s | 11.0× |
-| Az = 2 | anisotropy | 41.52 | 41.53 | **0.43 %** | 1274 → 188 s | 6.8× |
-| Az = 1 | anisotropy (isotropic) | 41.13 | 41.25 | **1.11 %** | 1263 → 188 s | 6.7× |
-| two precipitates | geometry (two particles along [110]) | 47.09 | 47.15 | **2.98 %** | 1281 → 187 s | 6.8× |
+- **Reference:** R 42.15 → 42.14, **0.19 %** of cells differ; 1294 → 187 s (6.9× faster).
+- **Supersaturation c₀ = 0.25:** R 29.47 → 29.45, **0.36 %**; 1134 → 187 s (6.1×).
+- **Supersaturation c₀ = 0.45:** R 53.86 → 53.86, **0.53 %**; 1357 → 188 s (7.2×).
+- **Run length 6000 steps:** R 51.11 → 51.11, **0.55 %**; 2477 → 374 s (6.6×).
+- **Misfit 0.002:** R 45.23 → 45.24, **0.15 %**; 1240 → 188 s (6.6×).
+- **Misfit 0.005:** R 30.61 → 30.23, **3.84 %**; 1223 → 188 s (6.5×).
+- **Stiffness ratio μp/μm = 2:** R 45.23 → 45.23, **0.29 %**; 666 → 188 s (3.5×).
+- **Stiffness ratio μp/μm = 10:** R 37.01 → 36.18, **6.55 %**; 2064 → 188 s (11.0×).
+- **Anisotropy Az = 2:** R 41.52 → 41.53, **0.43 %**; 1274 → 188 s (6.8×).
+- **Isotropic, Az = 1:** R 41.13 → 41.25, **1.11 %**; 1263 → 188 s (6.7×).
+- **Two precipitates along [110]:** R 47.09 → 47.15, **2.98 %**; 1281 → 187 s (6.8×).
 
 - R is the equivalent radius in cells (for two precipitates, of the total volume).
 - "Cells differ" counts grid cells inside the precipitate (φ > 0.5) in one run but not in
@@ -251,12 +248,10 @@ every saved step.
 One NVIDIA RTX 3090; same code, same input, same card
 ([results/metrics.csv](results/metrics.csv)).
 
-| | elastic time per step | whole run (3000 steps) |
-|---|---|---|
-| solver, μp/μm = 2 | 208 ms (8.0 iterations) | 666 s |
-| solver, μp/μm = 5 | 394–439 ms (14.7–17.8 iterations) | 1134–1357 s |
-| solver, μp/μm = 10 | 674 ms (27.6 iterations) | 2064 s |
-| **network, any material** | **48.5 ms** | **187–188 s** |
+- **Solver, μp/μm = 2:** 208 ms per step (8.0 iterations); whole run 666 s.
+- **Solver, μp/μm = 5:** 394–439 ms per step (14.7–17.8 iterations); whole run 1134–1357 s.
+- **Solver, μp/μm = 10:** 674 ms per step (27.6 iterations); whole run 2064 s.
+- **Network, any material: 48.5 ms per step; whole run 187–188 s.**
 
 The network costs the same for every material. The solver gets slower as the stiffness
 contrast grows, so the gain grows with it: 3.5× at μp/μm = 2, about 7× at 5 and 11× at 10.
