@@ -14,7 +14,7 @@ This snapshot comes from a run the network never saw during training.*
 
 **All results, side by side:** every case was run with the solver and with the network,
 and both outputs are in [results/2d/](results/2d/) and [results/3d/](results/3d/), with
-images for every snapshot. Every number in this README is recomputed from the raw output
+images for every snapshot. Every number in Sections 1–5(d) and 6 is recomputed from the raw output
 in [results/VALIDATION_REPORT.md](results/VALIDATION_REPORT.md) (55 of 55 agree).
 
 ## Contents
@@ -259,6 +259,53 @@ prediction, using the solver residual as an error indicator (see
 **Check of the CUDA implementation.** On the same input, the CUDA network and the
 PyTorch network agree to 8 × 10⁻⁷ (2D) and 7 × 10⁻⁷ (3D).
 
+### (e) A general 3D network: new materials, misfits and two precipitates
+
+The networks above were each trained on one material and one centred precipitate. Tested on
+cases they never saw (other stiffness ratios, anisotropies, misfits, or two precipitates),
+they fail: up to 72 % of cells end up in the wrong phase.
+
+A second 3D network (**v2**) was trained to remove that limit:
+
+- **Training data:** 4000 random microstructures (1–5 particles of random size, shape and
+  position) with random materials (stiffness ratio μp/μm 0.5–10, anisotropy Az 1–3.5,
+  Poisson ratio 0.2–0.4), each solved once with the iterative solver, plus 300 phase-field
+  snapshots.
+- **Inputs:** the material constants (μp/μm, Az, ν) are fed to the network with the
+  microstructure, so one network covers all materials. Misfit enters by exact linear scaling.
+
+Each case below was run for the full 3000 steps (6000 for the long run) with the solver, the
+old network and v2:
+
+<p align="center"><img src="figures/fig6_v2_generalisation.png" width="100%"></p>
+
+<p align="center"><img src="figures/fig7_v2_outlines.png" width="100%"></p>
+
+| case | solver radius | old network: cells differ | **v2: cells differ** | v2 radius |
+|---|---|---|---|---|
+| base | 42.15 | 0.37 % | **0.19 %** | 42.14 |
+| c₀ = 0.25 | 29.47 | 0.32 % | **0.36 %** | 29.45 |
+| c₀ = 0.45 (larger than any training precipitate) | 53.86 | 6.68 % | **0.53 %** | 53.86 |
+| 6000 steps | 51.11 | 4.02 % | **0.55 %** | 51.11 |
+| misfit 0.002 | 45.23 | 8.07 % | **0.15 %** | 45.24 |
+| misfit 0.005 | 30.61 | 71.6 % | **3.84 %** | 30.23 |
+| μp/μm = 2 | 45.23 | 6.85 % | **0.29 %** | 45.23 |
+| μp/μm = 10 | 37.01 | 19.3 % | **6.55 %** | 36.18 |
+| Az = 2 | 41.52 | 6.76 % | **0.43 %** | 41.53 |
+| Az = 1 | 41.13 | 14.3 % | **1.11 %** | 41.25 |
+| two precipitates | 47.09 | 28.8 % | **2.98 %** | 47.15 |
+
+- In 9 of 11 cases v2 stays within about 1 % of the solver, including the cases the old
+  network failed on.
+- **Two precipitates:** the solver gives two equal particles (216 255 cells each). v2 gives
+  216 912 and 217 564 (0.3 % apart); the old network gave 221 828 and 159 370, and they touched.
+- **Still weakest:** the stiffest material (μp/μm = 10, the edge of the training range,
+  6.5 %) and the largest misfit (0.005, 3.8 %).
+- **Cost:** v2 is a larger network, so a run takes 187 s instead of 148 s. Against the
+  solver (666–2478 s, depending on the case) that is still 3.5–11× faster, typically 6.5–7×.
+
+Numbers: [results/3d/generalisation_v2/](results/3d/generalisation_v2/).
+
 ## 6. Speed
 
 One NVIDIA RTX 3090; same code, same input, same card
@@ -304,9 +351,10 @@ its own, so the speed-ups above are measured against the faster solver.
 
 ## 7. Limitations
 
-- **One network per material.** Each network was trained for one stiffness ratio,
-  anisotropy and misfit. A new material needs new training data, or a network that
-  takes the elastic constants as extra inputs. That is the next step.
+- **Material range.** The 2D networks and the first 3D network work for one material
+  only. The general 3D network (Section 5e) takes the elastic constants as inputs, but it
+  is reliable only inside its training range (μp/μm ≤ about 5, misfit up to about 0.003
+  without loss of accuracy).
 - **No gain without stiffness contrast.** With equal stiffness the solver needs only
   2 iterations (≈ 4 ms at 512²), which is faster than the network (≈ 7 ms).
 - **Close, not exact.** Strain error about 1 %, interface shifts below one cell. When
@@ -315,7 +363,7 @@ its own, so the speed-ups above are measured against the faster solver.
 - **Fails silently outside the training data.** When the precipitate grows larger
   than any training snapshot, the result drifts away from the solver (Section 5d).
   The network itself gives no warning.
-- Tested on single precipitates only.
+- Multi-precipitate runs are tested with two particles only (Section 5e).
 
 ## Code
 
