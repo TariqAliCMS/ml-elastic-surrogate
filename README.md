@@ -101,17 +101,49 @@ network for thousands of steps still matches the solver.
 ## 4. Network and training
 
 **Architecture.** The FNO is written from scratch, in PyTorch for training and in CUDA
-for inference inside the simulation:
+for inference inside the simulation. It maps the input fields to the displacement in
+four steps.
 
-```
-[h(φ), log(μp/μm), Az, ν] ─► lift (4 → 24 channels) ─► 4 × [ spectral convolution + 1×1 convolution ─► GELU ] ─► projection (24 → 64 → 3) ─► u_x, u_y, u_z
-```
+*Step 1 — input.* At every grid point **x** the network gets the interpolated phase field
+and the three material constants, which are the same at every point:
 
-The spectral convolution takes the FFT of every channel, multiplies the lowest 12 Fourier
-modes per direction by learned complex weights, discards the higher modes and transforms
-back. The three material constants enter as constant input channels, so **one network
-covers all materials**. The misfit enters exactly: u is linear in ε*, so the prediction
-is scaled by ε*/0.003.
+<p align="center"><img src="figures/equations/eq_1b76bb83.png" width="354"></p>
+
+Each entry is shifted and scaled to zero mean and unit variance over the training data.
+
+*Step 2 — lifting.* A 1 × 1 convolution (the same linear map at every point) raises the
+4 inputs to d = 24 channels:
+
+<p align="center"><img src="figures/equations/eq_eec4236c.png" width="300"></p>
+
+*Step 3 — four Fourier layers* (ℓ = 0, 1, 2, 3). Each layer adds a global part, computed
+in Fourier space, to a local part, computed point by point:
+
+<p align="center"><img src="figures/equations/eq_157675bd.png" width="586"></p>
+
+- 𝓕 is the 3D FFT of each channel; **k** = (k<sub>x</sub>, k<sub>y</sub>, k<sub>z</sub>) is the wavevector.
+- W<sub>ℓ</sub> (24 × 24 real) and w<sub>ℓ</sub> are the weights and bias of the local 1 × 1 convolution.
+- R<sub>ℓ</sub>(**k**) (24 × 24 complex) is a learned matrix for every kept wavevector.
+- σ is the GELU activation; it is not applied after the last layer.
+
+Only the lowest Fourier modes are kept; R<sub>ℓ</sub> is zero for all others
+(k<sub>z</sub> ≥ 0 only, because the field is real and negative k<sub>z</sub> follow by symmetry):
+
+<p align="center"><img src="figures/equations/eq_6cf7b1df.png" width="468"></p>
+
+*Step 4 — projection* back to the three displacement components, again point by point:
+
+<p align="center"><img src="figures/equations/eq_4584c504.png" width="540"></p>
+
+**Misfit.** Elasticity is linear, so u is proportional to the misfit ε\*. The network is
+trained at ε\*<sub>0</sub> = 0.003 and its output is scaled exactly for any other misfit
+(u<sub>s</sub> is the scale of the displacement in the training data):
+
+<p align="center"><img src="figures/equations/eq_33f4d126.png" width="157"></p>
+
+So **one network covers all materials and misfits**. It has 31.9 million real
+parameters, almost all of them in the R<sub>ℓ</sub> (4 layers × 24 × 24 × 24 × 24 × 12 complex
+numbers).
 
 **Training data.** Every sample is one converged solve of the real solver:
 
@@ -123,8 +155,14 @@ is scaled by ε*/0.003.
 | Grid | solved at 128³, stored and trained at 64³ (used at 128³ in the simulation) |
 | Cost of the data | 2.4–2.6 s per sample on one RTX 3090 (11–14 solver iterations) |
 
-**Training.** The loss is the relative L2 error of the displacement plus the relative L2
-error of the strain. Each sample is given a random one of the 48 cubic symmetry operations
+**Training.** The loss compares the network (N) with the converged solver (S), for the
+displacement and for the strain, each as a relative L2 error:
+
+<p align="center"><img src="figures/equations/eq_c8a8c17b.png" width="529"></p>
+
+The strain term matters because the elastic driving force depends on the strain, the
+derivative of u, which a displacement-only loss does not constrain well. The gradient is
+taken by periodic central differences. Each sample is given a random one of the 48 cubic symmetry operations
 (mirrors and axis swaps) so that the network learns the symmetry of the problem. Adam with
 a one-cycle schedule (peak 10⁻³), 20 000 updates, batch 4: **23 minutes on one RTX 3090**
 ([results/training_loss.csv](results/training_loss.csv)).
