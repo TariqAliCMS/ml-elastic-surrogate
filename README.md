@@ -180,9 +180,9 @@ precipitate of initial radius 16 cells. Each other case changes one thing:
 - "Cells differ" counts grid cells inside the precipitate (φ > 0.5) in one run but not in
   the other, as a percentage of the precipitate volume in the solver run.
 
-**Precipitate outlines at the final step** (mid-plane z = 64): solver black, network blue.
+**Precipitate outlines at the final step** (mid-plane z = 64): solver red, network black dashed.
 
-<p align="center"><img src="figures/fig2_outlines.png" width="100%"></p>
+<p align="center"><img src="figures/fig2_outline.png" width="100%"></p>
 
 **Size over the whole run.** The network follows the solver from the first to the last
 step; only the stiffest case (μp/μm = 10) drifts, by about 2 % in radius at step 3000:
