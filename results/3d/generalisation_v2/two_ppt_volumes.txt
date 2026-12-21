@@ -1,3 +1,0 @@
-precipitate volumes (cells) at step 3000
-solver [216255, 216255]
-v2     [216912, 217564]

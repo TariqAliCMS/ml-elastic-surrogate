@@ -1,7 +1,0 @@
-step      0  R 15.98 / 15.98   r111/r100 0.9751 / 0.9751   cells differ 0 of 17077   max|dphi| 0.000  max|dc| 0.000
-step    500  R 22.98 / 23.01   r111/r100 0.9794 / 0.9794   cells differ 161 of 49059   max|dphi| 0.014  max|dc| 0.025
-step   1000  R 27.88 / 27.91   r111/r100 0.9697 / 0.9697   cells differ 263 of 88861   max|dphi| 0.016  max|dc| 0.028
-step   1500  R 32.12 / 32.16   r111/r100 0.9747 / 0.9747   cells differ 410 of 136489   max|dphi| 0.016  max|dc| 0.029
-step   2000  R 35.90 / 35.92   r111/r100 0.9628 / 0.9628   cells differ 644 of 191237   max|dphi| 0.013  max|dc| 0.024
-step   2500  R 39.24 / 39.24   r111/r100 0.9532 / 0.9532   cells differ 794 of 250797   max|dphi| 0.023  max|dc| 0.041
-step   3000  R 42.15 / 42.12   r111/r100 0.9538 / 0.9538   cells differ 1144 of 311063   max|dphi| 0.036  max|dc| 0.065

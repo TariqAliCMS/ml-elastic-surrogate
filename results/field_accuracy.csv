@@ -1,0 +1,19 @@
+# relative L2 error of the network vs the converged solver, 64^3, misfit 0.003
+set,group,samples,strain_error_pct,displacement_error_pct
+unseen random,all,200,1.94,1.43
+unseen random,1 precipitate(s),62,1.61,
+unseen random,2 precipitate(s),56,1.82,
+unseen random,3 precipitate(s),41,2.29,
+unseen random,4 precipitate(s),21,1.93,
+unseen random,5 precipitate(s),20,2.56,
+test-case microstructures,base,6,0.35,0.10
+test-case microstructures,c0_0.25,6,0.37,0.12
+test-case microstructures,c0_0.45,6,0.66,0.25
+test-case microstructures,eps0.002,6,0.40,0.13
+test-case microstructures,eps0.005,6,0.59,0.24
+test-case microstructures,mup1600,6,0.71,0.44
+test-case microstructures,mup8000,6,1.45,0.75
+test-case microstructures,Az1.0,6,1.93,1.25
+test-case microstructures,Az2.0,6,0.85,0.47
+test-case microstructures,two_ppt,6,2.82,2.52
+test-case microstructures,long6000,12,0.56,0.20
