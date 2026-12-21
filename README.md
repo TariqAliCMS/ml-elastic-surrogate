@@ -15,13 +15,11 @@ geometry nor this run was used for training.*
 
 ## Contents
 1. [Summary of results](#1-summary-of-results)
-2. [Why the elastic solver is the bottleneck](#2-why-the-elastic-solver-is-the-bottleneck)
-3. [What the network replaces](#3-what-the-network-replaces)
-4. [Network and training](#4-network-and-training)
-5. [Validation](#5-validation)
-6. [Speed](#6-speed)
-7. [Limitations](#7-limitations)
-8. [Code](#code)
+2. [Method](#2-method)
+3. [Validation](#3-validation)
+4. [Speed](#4-speed)
+5. [Limitations](#5-limitations)
+6. [Code](#code)
 
 ---
 
@@ -43,139 +41,110 @@ the iterative solver and once with the network. None of these runs was used for 
 
 The trained network is kept with the (non-public) code.
 
-## 2. Why the elastic solver is the bottleneck
+## 2. Method
 
-The model is KKS (Kim–Kim–Suzuki) phase field with coherent elasticity. The precipitate
-and the matrix have different elastic constants:
+### 2.1 Elasticity in the phase-field model
 
-```
-C(r) = C_hom + C_het · (2h(φ) − 1),     C_hom = (C_p + C_m)/2,   C_het = (C_p − C_m)/2
-```
+The model is KKS (Kim–Kim–Suzuki) phase field with coherent elasticity. The stiffness
+changes smoothly from the matrix (C<sub>m</sub>) to the precipitate (C<sub>p</sub>) through the
+interpolation function h(φ), and the precipitate carries an eigenstrain (misfit) ε\*:
 
-Every time step must solve mechanical equilibrium, ∇·σ = 0 with
-σ = C(r) : (ε(u) − ε*(φ)), for the displacement u. The code uses the iterative FFT
-method (Moulinec–Suquet type):
-- C_hom is used as a reference medium;
-- the stiffness difference becomes a polarisation stress;
-- u is updated repeatedly until it changes by less than 10⁻⁶.
+<p align="center"><img src="figures/equations/eq_e1fbe54d.png" width="442"></p>
 
-In 3D one iteration costs about 25 ms at 128³ (double-precision FFTs), and the number of
-iterations grows with the stiffness contrast:
+At every time step the displacement u must satisfy mechanical equilibrium:
 
-- μp/μm = 2: 8.0 iterations, 208 ms per time step;
-- μp/μm = 5: 16.8 iterations, 417 ms per time step;
-- μp/μm = 10: 27.6 iterations, 674 ms per time step.
+<p align="center"><img src="figures/equations/eq_1c83bd4f.png" width="551"></p>
 
-With a stiff precipitate almost the whole simulation is spent in this loop.
+The strain from u gives the elastic driving force ∂f<sub>el</sub>/∂φ, which enters the
+phase-field equation.
 
-## 3. What the network replaces
+### 2.2 Why the solver is slow
 
-The displacement field is determined by the microstructure and the material,
-u = 𝒢[φ; material]. The network learns this map 𝒢 from solver data. In each time step
-the iteration loop is replaced by **one evaluation of the network**. Everything else runs
-exactly as before:
+The code solves the equilibrium equation with the iterative FFT method of Moulinec and
+Suquet: the mean stiffness is a reference medium, the stiffness difference becomes a
+polarisation stress, and u is updated until it changes by less than 10⁻⁶. One iteration
+costs about 25 ms at 128³, and a stiffer precipitate needs more iterations:
 
-```
-                 SOLVER                                       NETWORK
+- μp/μm = 2: 8 iterations, 208 ms per time step;
+- μp/μm = 5: 17 iterations, 417 ms per time step;
+- μp/μm = 10: 28 iterations, 674 ms per time step.
 
-  φ(t) ──► 8–28 FFT iterations ──► u        φ(t), material ──► FNO, one pass ──► u
-                                   │                                             │
-                                   ▼                                             ▼
-           strain, average strain, elastic driving force   (identical code in both)
-                                   │
-                                   ▼
-                 phase-field and composition update (identical code)
-```
+With a stiff precipitate, almost the whole simulation is spent in this loop.
 
-The predicted u goes through the original kernels to give the strain, the homogeneous
-(average) strain and the elastic driving force ∂f_el/∂φ. So the network replaces only the
-expensive part.
+### 2.3 Idea: learn the solver
 
-The approach follows solid-mechanics surrogates such as Mianroodi *et al.* (2021) and
-uses the FNO architecture of Li *et al.* (2021). Here the network runs **inside the time
-loop of a GPU phase-field code**, so the test is whether a simulation driven by the
-network for thousands of steps still matches the solver.
+The displacement depends only on the microstructure and the material:
+u = 𝒢[h(φ); μp/μm, Az, ν, ε\*]. A Fourier Neural Operator (FNO; Li *et al.*, 2021) is
+trained to approximate 𝒢. In the simulation the iteration loop is replaced by **one pass
+of the network**; the strain, the driving force and the phase-field and composition
+updates use the original code unchanged.
 
-## 4. Network and training
-
-**Architecture.** The FNO is written from scratch, in PyTorch for training and in CUDA
-for inference inside the simulation. It maps the input fields to the displacement in
-four steps:
+### 2.4 Network architecture
 
 <p align="center"><img src="figures/fig0_network_diagram.png" width="100%"></p>
 
-The equations of each step:
-
-*Step 1 — input.* At every grid point **x** the network gets the interpolated phase field
-and the three material constants, which are the same at every point:
+**Step 1 — input.** At every grid point the network gets the phase field and the three
+material constants (each normalised to zero mean and unit variance):
 
 <p align="center"><img src="figures/equations/eq_1b76bb83.png" width="354"></p>
 
-Each entry is shifted and scaled to zero mean and unit variance over the training data.
-
-*Step 2 — lifting.* A 1 × 1 convolution (the same linear map at every point) raises the
-4 inputs to d = 24 channels:
+**Step 2 — lifting** to 24 channels by a 1 × 1 convolution (the same linear map at every
+point):
 
 <p align="center"><img src="figures/equations/eq_eec4236c.png" width="300"></p>
 
-*Step 3 — four Fourier layers* (ℓ = 0, 1, 2, 3). Each layer adds a global part, computed
-in Fourier space, to a local part, computed point by point:
+**Step 3 — four Fourier layers** (ℓ = 0, 1, 2, 3). Each layer adds a global part, done in
+Fourier space, to a local part, done point by point:
 
 <p align="center"><img src="figures/equations/eq_157675bd.png" width="586"></p>
 
-- 𝓕 is the 3D FFT of each channel; **k** = (k<sub>x</sub>, k<sub>y</sub>, k<sub>z</sub>) is the wavevector.
-- W<sub>ℓ</sub> (24 × 24 real) and w<sub>ℓ</sub> are the weights and bias of the local 1 × 1 convolution.
-- R<sub>ℓ</sub>(**k**) (24 × 24 complex) is a learned matrix for every kept wavevector.
-- σ is the GELU activation; it is not applied after the last layer.
+- 𝓕 is the 3D FFT of each channel and **k** the wavevector;
+- R<sub>ℓ</sub>(**k**) is a learned complex 24 × 24 matrix for each kept wavevector;
+- W<sub>ℓ</sub>, w<sub>ℓ</sub> are the weights and bias of the local 1 × 1 convolution;
+- σ is the GELU activation (not applied after the last layer).
 
-Only the lowest Fourier modes are kept; R<sub>ℓ</sub> is zero for all others
-(k<sub>z</sub> ≥ 0 only, because the field is real and negative k<sub>z</sub> follow by symmetry):
+Only the lowest 12 Fourier modes per direction are kept; R<sub>ℓ</sub> is zero for all others:
 
 <p align="center"><img src="figures/equations/eq_6cf7b1df.png" width="468"></p>
 
-*Step 4 — projection* back to the three displacement components, again point by point:
+**Step 4 — projection** to the three displacement components:
 
 <p align="center"><img src="figures/equations/eq_4584c504.png" width="540"></p>
 
-**Misfit.** Elasticity is linear, so u is proportional to the misfit ε\*. The network is
-trained at ε\*<sub>0</sub> = 0.003 and its output is scaled exactly for any other misfit
-(u<sub>s</sub> is the scale of the displacement in the training data):
+**Step 5 — misfit.** u is linear in the misfit, so the output is scaled exactly from the
+training misfit ε\*<sub>0</sub> = 0.003 to any other (u<sub>s</sub> is the displacement scale of the
+training data):
 
 <p align="center"><img src="figures/equations/eq_33f4d126.png" width="157"></p>
 
-So **one network covers all materials and misfits**. It has 31.9 million real
-parameters, almost all of them in the R<sub>ℓ</sub> (4 layers × 24 × 24 × 24 × 24 × 12 complex
-numbers).
+So one network covers all materials and misfits. It has 31.9 million parameters, almost
+all in the R<sub>ℓ</sub>.
 
-**Training data.** Every sample is one converged solve of the real solver:
+### 2.5 Training data
 
-- **4000 random microstructures:** 1–5 particles of radius 8–60 cells, superellipsoids
-  (from spheres to near-cubes), aligned, tilted or randomly rotated, centred or anywhere
-  in the periodic box.
-- **Random materials:** stiffness ratio μp/μm 0.5–10 (log-uniform), Zener anisotropy
-  Az 1–3.5, Poisson ratio ν 0.2–0.4, misfit 0.003.
-- **300 phase-field snapshots** from two growing precipitates (c₀ = 0.30 and 0.40,
-  μp/μm = 5, Az = 3.3).
-- **Grid:** solved at 128³, stored and trained at 64³, used at 128³ in the simulation.
-- **Cost:** 2.4–2.6 s per sample on one RTX 3090 (11–14 solver iterations).
+Every sample is one converged solve of the real solver at 128³, stored at 64³:
 
-**Training.** The loss compares the network (N) with the converged solver (S), for the
-displacement and for the strain, each as a relative L2 error:
+- **4000 random microstructures:** 1–5 particles of radius 8–60 cells, shapes from spheres
+  to near-cubes, randomly oriented and placed.
+- **Random materials:** μp/μm 0.5–10, Az 1–3.5, ν 0.2–0.4.
+- **300 phase-field snapshots** of growing precipitates (c₀ = 0.30 and 0.40, μp/μm = 5).
+
+### 2.6 Training
+
+The loss is the relative L2 error of the displacement plus that of the strain, network (N)
+vs solver (S):
 
 <p align="center"><img src="figures/equations/eq_c8a8c17b.png" width="529"></p>
 
-The strain term matters because the elastic driving force depends on the strain, the
-derivative of u, which a displacement-only loss does not constrain well. The gradient is
-taken by periodic central differences. Each sample is given a random one of the 48 cubic symmetry operations
-(mirrors and axis swaps) so that the network learns the symmetry of the problem. Adam with
-a one-cycle schedule (peak 10⁻³), 20 000 updates, batch 4: **23 minutes on one RTX 3090**
-([results/training_loss.csv](results/training_loss.csv)).
+The strain term is needed because the driving force depends on the strain, not on u.
+Each sample is given a random cubic symmetry operation (mirror or axis swap), so the
+network learns the symmetry of the problem. Adam, one-cycle schedule (peak 10⁻³), 20 000
+updates of batch 4: **23 minutes on one RTX 3090**
+([results/training_loss.csv](results/training_loss.csv)). The network is trained at 64³
+and used at 128³; this works because its weights act on physical wavenumbers, which are
+the same on both grids.
 
-The network is trained on a grid 2× coarser in each direction and used at full
-resolution. This works because the spectral weights act on physical wavenumbers, which
-are the same at any grid size.
-
-## 5. Validation
+## 3. Validation
 
 The network is checked against the solver at two levels:
 - **(a)** the elastic field it predicts for a given microstructure;
@@ -232,7 +201,7 @@ composition on the mid-plane at four times for the solver and the network with t
 difference, and a table of radius, cells differing and largest composition difference at
 every saved step.
 
-## 6. Speed
+## 4. Speed
 
 One NVIDIA RTX 3090; same code, same input, same card
 ([results/metrics.csv](results/metrics.csv)).
@@ -249,7 +218,7 @@ The solver baseline already allocates its work memory once per run instead of on
 call (bit-identical output), so the speed-ups are measured against the faster version of
 the solver.
 
-## 7. Limitations
+## 5. Limitations
 
 - **Accuracy falls at the edge of the training range.** Stiffness ratio 10 (the largest
   in the training data) gives 6.5 % of cells differing, and misfit 0.005 gives 3.8 %.
@@ -263,7 +232,7 @@ the solver.
 - **Both phases share Az and ν.** The training materials differ in stiffness ratio only;
   a precipitate with its own anisotropy or Poisson ratio was not tested.
 - **Tested at 128³ with up to two precipitates in full runs** (up to five in the field
-  test of Section 5a).
+  test of Section 3a).
 - **Little gain without stiffness contrast.** At μp/μm = 2 the solver needs only 8
   iterations and the network is 3.5× faster; with equal stiffness the solver needs 2 and
   would be faster than the network.
