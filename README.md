@@ -187,7 +187,7 @@ precipitate of initial radius 16 cells. Each other case changes one thing:
 **Size over the whole run.** The network follows the solver from the first to the last
 step; only the stiffest case (μp/μm = 10) drifts, by about 2 % in radius at step 3000:
 
-<p align="center"><img src="figures/fig3_radius_vs_step.png" width="100%"></p>
+<p align="center"><img src="figures/fig3_radius.png" width="100%"></p>
 
 **Two precipitates.** The solver gives two identical particles of 216 255 cells each. The
 network gives 216 912 and 217 564 cells: both within 0.6 % of the solver, and within 0.3 %
