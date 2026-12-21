@@ -104,7 +104,7 @@ network for thousands of steps still matches the solver.
 for inference inside the simulation. It maps the input fields to the displacement in
 four steps:
 
-<p align="center"><img src="figures/fig0_fno_architecture.png" width="100%"></p>
+<p align="center"><img src="figures/fig0_network_layers.png" width="100%"></p>
 
 The equations of each step:
 
