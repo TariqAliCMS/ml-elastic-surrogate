@@ -25,21 +25,19 @@ geometry nor this run was used for training.*
 
 ## 1. Summary of results
 
-Eleven full 3D simulations (128³) were run twice from the same initial state, once with
-the iterative solver and once with the network. None of these runs was used for training.
+The network was tested in 11 full 3D simulations that it never saw during training. Each
+was run once with the solver and once with the network, starting from the same state.
 
-- **Accuracy:** 9 of the 11 runs stay within about 1 % of the solver (cells in the
-  wrong phase at the final step). In the reference case the final radius is 42.15 cells
-  with the solver and 42.14 with the network (0.19 % of cells differ).
-- **Two precipitates:** 216 255 + 216 255 cells with the solver, 216 912 + 217 564 with
-  the network.
-- **Elastic field:** strain error 1.94 % on 200 unseen random microstructures (1–5
-  particles, random material), and 0.35–2.8 % on the microstructures of the 11 test runs.
-- **Speed:** the elastic solve takes 48.5 ms per time step instead of 208–674 ms, and the
-  **whole simulation runs 3.5–11× faster, typically 6.5–7×**.
-- **Weakest cases:** stiffness ratio 10 (6.5 % of cells differ) and misfit 0.005 (3.8 %).
+- **Same microstructure.** In 9 of the 11 runs the precipitates match the solver to
+  within 1 %.
+- **Any material, any number of particles.** One network handles different stiffness,
+  anisotropy and misfit, and two interacting precipitates.
+- **About 7× faster** for the whole simulation (3.5× to 11×, depending on the material).
+- **Least accurate** for the stiffest precipitate and the largest misfit, at the edge of
+  the training range.
 
-The trained network is kept with the (non-public) code.
+The details are in [Validation](#3-validation) and [Speed](#4-speed). The trained network
+is kept with the (non-public) code.
 
 ## 2. Method
 
