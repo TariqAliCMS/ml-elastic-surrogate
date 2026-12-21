@@ -186,32 +186,18 @@ The network is checked against the solver at two levels:
 
 ### (a) Predicted fields match the solver
 
-Relative L2 error of the strain, network vs converged solver
+The network's displacement and strain were compared with the converged solver on
+microstructures it never saw during training, using the relative L2 error
 ([results/field_accuracy.csv](results/field_accuracy.csv)):
-- **left:** 200 random microstructures and materials that were not used for training;
-- **right:** snapshots of the 11 test runs below, each with its own material.
 
-| microstructures | samples | strain error |
-|---|---|---|
-| **unseen random, all** | 200 | **1.94 %** (90 % of samples below 3.47 %) |
-| unseen random, 1 precipitate | 62 | 1.61 % |
-| unseen random, 2 precipitates | 56 | 1.82 % |
-| unseen random, 3 precipitates | 41 | 2.29 % |
-| unseen random, 4 precipitates | 21 | 1.93 % |
-| unseen random, 5 precipitates | 20 | 2.56 % |
-| test run: reference | 6 snapshots | 0.35 % |
-| test run: c₀ = 0.25 / 0.45 | 6 + 6 | 0.37 % / 0.66 % |
-| test run: 6000 steps | 12 | 0.56 % |
-| test run: misfit 0.002 / 0.005 | 6 + 6 | 0.40 % / 0.59 % |
-| test run: μp/μm = 2 / 10 | 6 + 6 | 0.71 % / 1.45 % |
-| test run: Az = 2 / 1 | 6 + 6 | 0.85 % / 1.93 % |
-| test run: two precipitates | 6 | 2.82 % |
-
-- On unseen random microstructures the strain error is 1.94 % on average, and the
-  displacement error 1.43 %.
-- The error grows only slowly with the number of particles: 1.6 % for one, 2.6 % for five.
-- On the microstructures of the test runs it is 0.35–1.9 % for one precipitate and 2.8 %
-  for two.
+- **200 random microstructures and materials:** strain error 1.94 % on average (90 % of
+  the samples below 3.47 %), displacement error 1.43 %.
+- **More particles, slightly larger error:** 1.61 % with one precipitate, 1.82 % with two,
+  2.29 % with three, 1.93 % with four and 2.56 % with five.
+- **Snapshots of the 11 test runs below,** each with its own material: 0.35 % for the
+  reference case, 0.37–0.66 % for the other supersaturations, misfits and the long run,
+  0.71–1.93 % for the other stiffness ratios and anisotropies, and 2.82 % for two
+  precipitates.
 
 ### (b) Full simulations driven by the network match the solver
 
