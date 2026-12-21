@@ -206,10 +206,7 @@ every saved step.
 One NVIDIA RTX 3090; same code, same input, same card
 ([results/metrics.csv](results/metrics.csv)).
 
-- **Solver, μp/μm = 2:** 208 ms per step (8.0 iterations); whole run 666 s.
-- **Solver, μp/μm = 5:** 394–439 ms per step (14.7–17.8 iterations); whole run 1134–1357 s.
-- **Solver, μp/μm = 10:** 674 ms per step (27.6 iterations); whole run 2064 s.
-- **Network, any material: 48.5 ms per step; whole run 187–188 s.**
+<p align="center"><img src="figures/fig4_speed_table.png" width="80%"></p>
 
 The network costs the same for every material. The solver gets slower as the stiffness
 contrast grows, so the gain grows with it: 3.5× at μp/μm = 2, about 7× at 5 and 11× at 10.
