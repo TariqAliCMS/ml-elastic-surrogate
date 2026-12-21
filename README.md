@@ -151,13 +151,15 @@ numbers).
 
 **Training data.** Every sample is one converged solve of the real solver:
 
-| | |
-|---|---|
-| Random microstructures | 4000: 1–5 particles, radius 8–60 cells, superellipsoids (from spheres to near-cubes), aligned, tilted or randomly rotated, centred or anywhere in the periodic box |
-| Random materials | stiffness ratio μp/μm 0.5–10 (log-uniform), Zener anisotropy Az 1–3.5, Poisson ratio ν 0.2–0.4, misfit 0.003 |
-| Phase-field snapshots | 300, from two growing precipitates (c₀ = 0.30 and 0.40, μp/μm = 5, Az = 3.3) |
-| Grid | solved at 128³, stored and trained at 64³ (used at 128³ in the simulation) |
-| Cost of the data | 2.4–2.6 s per sample on one RTX 3090 (11–14 solver iterations) |
+- **4000 random microstructures:** 1–5 particles of radius 8–60 cells, superellipsoids
+  (from spheres to near-cubes), aligned, tilted or randomly rotated, centred or anywhere
+  in the periodic box.
+- **Random materials:** stiffness ratio μp/μm 0.5–10 (log-uniform), Zener anisotropy
+  Az 1–3.5, Poisson ratio ν 0.2–0.4, misfit 0.003.
+- **300 phase-field snapshots** from two growing precipitates (c₀ = 0.30 and 0.40,
+  μp/μm = 5, Az = 3.3).
+- **Grid:** solved at 128³, stored and trained at 64³, used at 128³ in the simulation.
+- **Cost:** 2.4–2.6 s per sample on one RTX 3090 (11–14 solver iterations).
 
 **Training.** The loss compares the network (N) with the converged solver (S), for the
 displacement and for the strain, each as a relative L2 error:
