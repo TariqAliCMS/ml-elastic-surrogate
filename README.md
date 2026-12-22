@@ -6,13 +6,14 @@ elastic anisotropy, Poisson ratio and misfit) and any number of precipitates. In
 3D simulations it reproduces the solver's microstructure, typically to within 1 % of the
 cells, and runs 3.5–11.7× faster (typically about 7×).**
 
-<p align="center"><img src="figures/fig1_two_ppt.png" width="100%"></p>
+<p align="center"><img src="figures/fig1_two_ppt_matrix.png" width="100%"></p>
 
-*Two coherent precipitates after 3000 time steps (128³, composition on the mid-plane),
-computed with the iterative elastic solver (left) and with the network in its place
-(middle). The particles grow towards each other; in the network run they have just
-joined at the neck, in the solver run they join about 150 steps later. Elsewhere the two
-runs differ only in a thin band at the interfaces (right). Neither this geometry nor this
+*Two coherent precipitates after 3000 time steps (128³, mid-plane), computed with the
+iterative elastic solver (left) and with the network in its place (middle). Colour: the
+composition of the matrix around the particles; grey: the precipitates, outlined at
+φ = 0.5. Right: the composition difference between the two runs, on a log scale. The particles grow towards each other; in the network run they have just
+joined at the neck, in the solver run they join about 150 steps later. Elsewhere the
+difference is large only in a thin band at the interfaces; in the matrix it is 0.001–0.01. Neither this geometry nor this
 run was used for training.*
 
 ## Contents

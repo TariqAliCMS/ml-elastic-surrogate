@@ -15,8 +15,8 @@ was run with the iterative elastic solver and with the network, from the same in
 - `cases/<case>/parameters.txt`: every input parameter of the case.
 - `cases/<case>/metrics_vs_step.csv`: radius, cells differing and largest composition
   difference at every saved step.
-- `cases/<case>/comparison.png`: composition on the mid-plane z = 64 at four times:
-  solver, network, difference. The title lists the parameters of the case.
+- `cases/<case>/comparison.png`: matrix composition on the mid-plane z = 64 at four
+  times (precipitates grey), solver and network, and their difference on a log scale. The title lists the parameters of the case.
 
 Cases (each changes one parameter of the reference case):
 
