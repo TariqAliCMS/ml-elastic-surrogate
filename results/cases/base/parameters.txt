@@ -1,0 +1,15 @@
+reference case (c₀ 0.35, μp/μm 5, Az 3.3, misfit 0.003)
+
+supersaturation c0          0.35
+matrix shear modulus mu_m   800
+precipitate shear modulus   4000   (mu_p/mu_m = 5)
+Zener anisotropy Az         3.3 (matrix) / 3.3 (precipitate)
+Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
+misfit (dilatational) eps*  0.003
+time steps                  3000   (dt = 0.1)
+precipitates                1, initial radius 16 cells, box centre
+grid                        128x128x128 periodic, dx = 0.5
+interface energy            0.666667
+diffusivity                 1 (both phases)
+relaxation coefficient L    1.615
+free-energy curvature       f0A = f0B = 0.75, equilibrium compositions 0 / 1
