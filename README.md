@@ -211,7 +211,7 @@ precipitate more cuboidal with {100} faces.
 step. The largest difference in radius at the final step is 0.8 %, for the stiffest case
 (μp/μm = 10):
 
-<p align="center"><img src="figures/fig3_radius_steps.png" width="100%"></p>
+<p align="center"><img src="figures/fig3_radius_step3000.png" width="100%"></p>
 
 **Two precipitates.** The two particles grow towards each other along [110] and finally
 join. At step 2500 the solver gives two identical particles of 229 154 cells each; the
