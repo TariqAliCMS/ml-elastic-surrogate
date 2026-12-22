@@ -200,7 +200,7 @@ The full input of each case (also the free-energy and kinetic constants) is list
 dashed. Each panel is labelled with its parameters (ν = 0.3 in all). The 6000-step run is
 not shown: up to step 3000 it is the same run as the first panel.
 
-<p align="center"><img src="figures/fig2_outlines_3000.png" width="100%"></p>
+<p align="center"><img src="figures/fig2_outlines_step3000.png" width="100%"></p>
 
 With Az = 1 (isotropic elasticity) and isotropic interface energy the precipitate stays
 nearly spherical; the slight flattening along ⟨100⟩ comes from the periodic box, and the
