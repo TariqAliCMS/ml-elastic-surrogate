@@ -196,10 +196,11 @@ The full input of each case (also the free-energy and kinetic constants) is list
 - "Cells differ" counts grid cells inside the precipitate (φ > 0.5) in one run but not in
   the other, as a percentage of the precipitate volume in the solver run.
 
-**Precipitate outlines at the final step** (mid-plane z = 64): solver red, network black
-dashed. The parameters of each case are written under its panel.
+**Precipitate outlines at step 3000** (mid-plane z = 64): solver red, network black
+dashed. Each panel is labelled with its parameters (ν = 0.3 in all). The 6000-step run is
+not shown: up to step 3000 it is the same run as the first panel.
 
-<p align="center"><img src="figures/fig2_outlines.png" width="100%"></p>
+<p align="center"><img src="figures/fig2_outlines_3000.png" width="100%"></p>
 
 With Az = 1 (isotropic elasticity) and isotropic interface energy the precipitate stays
 nearly spherical; the slight flattening along ⟨100⟩ comes from the periodic box, and the
