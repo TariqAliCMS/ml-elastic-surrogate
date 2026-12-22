@@ -197,10 +197,28 @@ The full input of each case (also the free-energy and kinetic constants) is list
   the other, as a percentage of the precipitate volume in the solver run.
 
 **Precipitate outlines at step 3000** (mid-plane z = 64): solver red, network black
-dashed. Each panel is labelled with its parameters (ν = 0.3 in all). The 6000-step run is
-not shown: up to step 3000 it is the same run as the first panel.
+dashed. Each row changes one parameter and keeps all the others fixed (listed on the
+right of each row).
 
-<p align="center"><img src="figures/fig2_outlines_step3000.png" width="100%"></p>
+*Changing the supersaturation c₀:*
+
+<p align="center"><img src="figures/fig2a_outlines_c0.png" width="100%"></p>
+
+*Changing the misfit ε\*:*
+
+<p align="center"><img src="figures/fig2b_outlines_misfit.png" width="100%"></p>
+
+*Changing the stiffness ratio μp/μm:*
+
+<p align="center"><img src="figures/fig2c_outlines_stiffness.png" width="100%"></p>
+
+*Changing the elastic anisotropy Az:*
+
+<p align="center"><img src="figures/fig2d_outlines_anisotropy.png" width="100%"></p>
+
+*One or two precipitates:*
+
+<p align="center"><img src="figures/fig2e_outlines_number.png" width="72%"></p>
 
 With Az = 1 (isotropic elasticity) and isotropic interface energy the precipitate stays
 nearly spherical; the slight flattening along ⟨100⟩ comes from the periodic box, and the
