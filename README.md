@@ -53,106 +53,69 @@ The details are in [Validation](#3-validation), [Speed](#4-speed) and
 
 ## 2. Method
 
-### 2.1 Elasticity in the phase-field model
+### 2.1 The problem
 
-The model is KKS (Kim–Kim–Suzuki) phase field with coherent elasticity. The stiffness
-changes smoothly from the matrix (C<sub>m</sub>) to the precipitate (C<sub>p</sub>) through the
-interpolation function h(φ), and the precipitate carries an eigenstrain (misfit) ε\*:
+At every time step the phase-field code must find the displacement **u** that puts the
+crystal in mechanical equilibrium. The stiffness C changes from matrix to precipitate
+through h(φ), and the precipitate carries a misfit strain ε\*:
 
-<p align="center"><img src="figures/equations/eq_e1fbe54d.png" width="442"></p>
+<p align="center"><img src="figures/equations/eq_3cefb9f0.png" width="608"></p>
 
-At every time step the displacement u must satisfy mechanical equilibrium:
+The code solves this with an iterative FFT method (Moulinec and Suquet). A stiff
+precipitate needs many iterations: 8 at μp/μm = 2, 17 at 5 and 30 at 10. With a stiff
+precipitate this loop takes most of the run time.
 
-<p align="center"><img src="figures/equations/eq_1c83bd4f.png" width="551"></p>
+### 2.2 The idea
 
-The strain from u gives the elastic driving force ∂f<sub>el</sub>/∂φ, which enters the
-phase-field equation.
+The displacement depends only on the microstructure and the material. A Fourier Neural
+Operator (FNO; Li *et al.*, 2021) is trained to give it in **one pass** instead of many
+iterations. Everything else in the code (strain, driving force, phase-field and
+composition updates) stays exactly the same.
 
-### 2.2 Why the solver is slow
+### 2.3 The network, step by step
 
-The code solves the equilibrium equation with the iterative FFT method of Moulinec and
-Suquet: the mean stiffness is a reference medium, the stiffness difference becomes a
-polarisation stress, and u is updated until it changes by less than 10⁻⁶. One iteration
-costs about 25 ms at 128³, and a stiffer precipitate needs more iterations:
+<p align="center"><img src="figures/fig0_network_3d_sans.png" width="100%"></p>
 
-- μp/μm = 2: 8 iterations, 207 ms per time step;
-- μp/μm = 5: 17 iterations, 423 ms per time step;
-- μp/μm = 10: 30 iterations, 722 ms per time step.
+**Step 1. Input.** At every grid point: the phase field and three material constants.
 
-With a stiff precipitate, almost the whole simulation is spent in this loop.
+<p align="center"><img src="figures/equations/eq_97bc4b19.png" width="308"></p>
 
-### 2.3 Idea: learn the solver
+**Step 2. Lifting.** The same small matrix P, applied at every point, turns the 4 inputs
+into 24 channels.
 
-The displacement depends only on the microstructure and the material:
-u = 𝒢[h(φ); μp/μm, Az, ν, ε\*]. A Fourier Neural Operator (FNO; Li *et al.*, 2021) is
-trained to approximate 𝒢. In the simulation the iteration loop is replaced by **one pass
-of the network**; the strain, the driving force and the phase-field and composition
-updates use the original code unchanged.
+<p align="center"><img src="figures/equations/eq_a2e9a71e.png" width="140"></p>
 
-### 2.4 Network architecture
+**Step 3. Four Fourier layers.** Each layer adds two parts and applies the GELU
+activation σ:
+- a **global** part: FFT, multiply the 12 lowest modes per axis by learned weights R,
+  inverse FFT. This links every point of the box, as elasticity does;
+- a **local** part: a 1 × 1 convolution W at each point.
 
-<p align="center"><img src="figures/fig0_network_3d_bold.png" width="100%"></p>
+<p align="center"><img src="figures/equations/eq_fb12bd87.png" width="468"></p>
 
-**Step 1 — input.** At every grid point the network gets the phase field and the three
-material constants (each normalised to zero mean and unit variance):
+**Step 4. Projection.** A small point-wise network turns the 24 channels into the three
+displacement components.
 
-<p align="center"><img src="figures/equations/eq_1b76bb83.png" width="354"></p>
+<p align="center"><img src="figures/equations/eq_11850c0a.png" width="206"></p>
 
-**Step 2 — lifting** to 24 channels by a 1 × 1 convolution (the same linear map at every
-point):
+**Step 5. Misfit.** Elasticity is linear in the misfit, so the output is scaled exactly
+to any misfit (the network was trained at ε\*₀ = 0.003):
 
-<p align="center"><img src="figures/equations/eq_eec4236c.png" width="300"></p>
+<p align="center"><img src="figures/equations/eq_a402c14f.png" width="166"></p>
 
-**Step 3 — four Fourier layers** (ℓ = 0, 1, 2, 3). Each layer adds a global part, done in
-Fourier space, to a local part, done point by point:
+### 2.4 Training
 
-<p align="center"><img src="figures/equations/eq_157675bd.png" width="586"></p>
+- **Data:** 4300 converged solver solutions: random microstructures (1–5 particles,
+  radius 8–60 cells) with random materials (μp/μm 0.5–10, Az 1–3.5, ν 0.2–0.4), plus 300
+  snapshots of growing precipitates.
+- **Loss:** error in the displacement plus error in the strain (the strain sets the
+  driving force), network N against solver S:
 
-- 𝓕 is the 3D FFT of each channel and **k** the wavevector;
-- R<sub>ℓ</sub>(**k**) is a learned complex 24 × 24 matrix for each kept wavevector;
-- W<sub>ℓ</sub>, w<sub>ℓ</sub> are the weights and bias of the local 1 × 1 convolution;
-- σ is the GELU activation (not applied after the last layer).
+<p align="center"><img src="figures/equations/eq_e204a29b.png" width="319"></p>
 
-Only the lowest 12 Fourier modes per direction are kept; R<sub>ℓ</sub> is zero for all others:
-
-<p align="center"><img src="figures/equations/eq_6cf7b1df.png" width="468"></p>
-
-**Step 4 — projection** to the three displacement components:
-
-<p align="center"><img src="figures/equations/eq_4584c504.png" width="540"></p>
-
-**Step 5 — misfit.** u is linear in the misfit, so the output is scaled exactly from the
-training misfit ε\*<sub>0</sub> = 0.003 to any other (u<sub>s</sub> is the displacement scale of the
-training data):
-
-<p align="center"><img src="figures/equations/eq_33f4d126.png" width="157"></p>
-
-So one network covers all materials and misfits. It has 31.9 million parameters, almost
-all in the R<sub>ℓ</sub>.
-
-### 2.5 Training data
-
-Every sample is one converged solve of the real solver at 128³, stored at 64³:
-
-- **4000 random microstructures:** 1–5 particles of radius 8–60 cells, shapes from spheres
-  to near-cubes, randomly oriented and placed.
-- **Random materials:** μp/μm 0.5–10, Az 1–3.5, ν 0.2–0.4.
-- **300 phase-field snapshots** of growing precipitates (c₀ = 0.30 and 0.40, μp/μm = 5).
-
-### 2.6 Training
-
-The loss is the relative L2 error of the displacement plus that of the strain, network (N)
-vs solver (S):
-
-<p align="center"><img src="figures/equations/eq_c8a8c17b.png" width="529"></p>
-
-The strain term is needed because the driving force depends on the strain, not on u.
-Each sample is given a random cubic symmetry operation (mirror or axis swap), so the
-network learns the symmetry of the problem. Adam, one-cycle schedule (peak 10⁻³), 20 000
-updates of batch 4: **23 minutes on one RTX 3090**
-([results/training_loss.csv](results/training_loss.csv)). The network is trained at 64³
-and used at 128³; this works because its weights act on physical wavenumbers, which are
-the same on both grids.
+- **Cost:** 20 000 updates, 23 minutes on one RTX 3090
+  ([results/training_loss.csv](results/training_loss.csv)). The network is trained on a
+  64³ grid and used on 128³.
 
 ## 3. Validation
 
