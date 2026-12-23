@@ -91,7 +91,7 @@ updates use the original code unchanged.
 
 ### 2.4 Network architecture
 
-<p align="center"><img src="figures/fig0_network_diagram.png" width="100%"></p>
+<p align="center"><img src="figures/fig0_network_3d.png" width="100%"></p>
 
 **Step 1 — input.** At every grid point the network gets the phase field and the three
 material constants (each normalised to zero mean and unit variance):
