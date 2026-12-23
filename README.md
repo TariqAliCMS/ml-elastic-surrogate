@@ -112,7 +112,7 @@ case changes one of these. Outlines at the final step, solver red, network black
 
 ## 4. Speed
 
-<p align="center"><img src="figures/fig4_speed_box_plain.png" width="100%"></p>
+<p align="center"><img src="figures/fig4_speed_table_plain.png" width="90%"></p>
 
 Times per step are for the elastic part only; the speed-up is for the whole run
 ([results/metrics.csv](results/metrics.csv)).
