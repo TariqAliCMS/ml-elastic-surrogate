@@ -8,9 +8,12 @@ was run with the iterative elastic solver and with the network, from the same in
   step, network elastic time per step, run times, speed-up.
 - `field_accuracy.csv`: strain and displacement error of the network vs the converged
   solver, on 200 unseen random microstructures and on snapshots of growing precipitates
-  with each of the 11 test materials.
-- `two_precipitates_volumes.txt`: volume of each particle in the two-precipitate run,
-  solver and network, every 25 steps around the time the two particles join.
+  with each of the 10 test materials.
+- `field_tests/eshelby_sphere.csv`: spherical inclusion (Az 1, R 16 cells, misfit 0.003):
+  radial displacement at the interface from theory, solver and network, and the relative
+  error of each up to r = 2R, for μp/μm 0.5, 2, 5 and 10.
+- `field_tests/cube_ref_stress_error.txt`: stress difference between network and solver
+  for the base-case microstructure at step 3000.
 - `training_loss.csv`: training loss every 2000 updates.
 - `cases/<case>/parameters.txt`: every input parameter of the case.
 - `cases/<case>/metrics_vs_step.csv`: radius, cells differing and largest composition
@@ -18,13 +21,20 @@ was run with the iterative elastic solver and with the network, from the same in
 - `cases/<case>/comparison.png`: composition on the mid-plane z = 64 at four times
   (blue matrix to red precipitate), solver and network, and their difference on a log scale. The title lists the parameters of the case.
 
-Cases (each changes one parameter of the reference case):
+Cases in `cases/` (each changes one parameter of the base case):
 
-- `base`: reference case: c₀ 0.35, μp/μm 5 (μp 4000, μm 800), Az 3.3, ν 0.3, misfit 0.003,
+- `base`: base case: c₀ 0.35, μp/μm 5 (μp 4000, μm 800), Az 3.3, ν 0.3, misfit 0.003,
   one precipitate of initial radius 16 cells, 3000 steps;
 - `c0_0.25`, `c0_0.45`: c₀ 0.25 and 0.45;
 - `long6000`: 6000 steps;
 - `eps0.002`, `eps0.005`: misfit 0.002 and 0.005;
 - `mup1600`, `mup8000`: μp/μm 2 and 10;
-- `Az2.0`, `Az1.0`: Az 2 and 1 (isotropic), in both matrix and precipitate;
-- `two_ppt`: two precipitates of initial radius 16 cells, 57 cells apart along [110].
+- `Az2.0`, `Az1.0`: Az 2 and 1 (isotropic), in both matrix and precipitate.
+
+Strong-elasticity cases in `strong_elasticity/` (Section 5 of the main README; the network
+is outside its reliable range here): all c₀ 0.40, misfit 0.007, ν 0.3, one precipitate of
+initial radius 16 cells, 3000 steps. Same files per case as in `cases/`, plus
+`metrics.csv` with the radius and shape r⟨111⟩/r⟨100⟩ of both runs.
+
+- `m_Az1`, `m_Az2`, `m_Az3.3`: Az 1, 2 and 3.3 at μp/μm 5;
+- `m_mu2`, `m_mu10`: μp/μm 2 and 10 at Az 3.3 (μp/μm 5 is `m_Az3.3`).

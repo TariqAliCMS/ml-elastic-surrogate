@@ -1,0 +1,3 @@
+relative L2 difference network vs solver over the whole 128^3 box
+sigma_xx: 1.26 %
+hydrostatic stress: 1.24 %

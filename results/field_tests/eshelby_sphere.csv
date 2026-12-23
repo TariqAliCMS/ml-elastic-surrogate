@@ -1,0 +1,5 @@
+mu_ratio,analytical_u_interface,solver_u_interface,network_u_interface,solver_vs_analytical_pct,network_vs_analytical_pct,network_vs_solver_pct
+0.5,0.010759,0.01043,0.010796,1.780879,5.085733,3.833457
+2,0.018353,0.0171,0.016976,3.356799,4.195929,1.359559
+5,0.02137,0.019838,0.019728,3.133881,3.954292,1.427936
+10,0.022609,0.020996,0.020837,2.795806,3.836415,1.587954

@@ -1,4 +1,4 @@
-reference case (c₀ 0.35, μp/μm 5, Az 3.3, misfit 0.003)
+base case (c₀ 0.35, μp/μm 5, Az 3.3, misfit 0.003)
 
 supersaturation c0          0.35
 matrix shear modulus mu_m   800
