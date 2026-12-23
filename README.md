@@ -213,7 +213,7 @@ diffuse interface and the periodic box.
 The microstructure of the base case at step 3000 (from the solver run) was given to both
 the solver and the network, and the stress was computed from each displacement.
 
-<p align="center"><img src="figures/fig6_stress_field_turbo.png" width="100%"></p>
+<p align="center"><img src="figures/fig6_stress_field_plasma.png" width="100%"></p>
 
 *Normal stress σ<sub>xx</sub> on the mid-plane, in units of μ<sub>m</sub>ε\*, from the solver (left)
 and the network (middle): strongly compressive inside the particle (about −11), weakly
