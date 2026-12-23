@@ -213,10 +213,12 @@ diffuse interface and the periodic box.
 The microstructure of the base case at step 3000 (from the solver run) was given to both
 the solver and the network, and the stress was computed from each displacement.
 
-<p align="center"><img src="figures/fig6_stress_field.png" width="100%"></p>
+<p align="center"><img src="figures/fig6_stress_field_turbo.png" width="100%"></p>
 
-*Normal stress σ<sub>xx</sub> on the mid-plane from the solver (left) and the network (middle),
-and the absolute difference (right). Black and white lines: the interface (φ = 0.5).*
+*Normal stress σ<sub>xx</sub> on the mid-plane, in units of μ<sub>m</sub>ε\*, from the solver (left)
+and the network (middle): strongly compressive inside the particle (about −11), weakly
+compressive or tensile in the matrix. Right: the absolute difference on a log scale.
+White lines: the interface (φ = 0.5).*
 
 - σ<sub>xx</sub> differs by 1.26 % and the hydrostatic stress by 1.24 % (relative L2 over the
   whole 128³ box,
