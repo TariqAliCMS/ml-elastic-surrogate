@@ -112,10 +112,10 @@ case changes one of these. Outlines at the final step, solver red, network black
 
 ## 4. Speed
 
-- The network costs 49 ms per step for every material; the solver 207–722 ms, growing
-  with the stiffness contrast.
-- Whole run: **3.5× faster** at μp/μm = 2, **about 7×** at 5 and **11.7×** at 10
-  (one RTX 3090, [results/metrics.csv](results/metrics.csv)).
+<p align="center"><img src="figures/fig4_speed_box.png" width="100%"></p>
+
+Times per step are for the elastic part only; the speed-up is for the whole run
+([results/metrics.csv](results/metrics.csv)).
 
 ## 5. Limitations
 
