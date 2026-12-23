@@ -1,348 +1,157 @@
 # Machine-learning surrogate for the elastic solver in 3D phase-field simulations
 
 **A Fourier Neural Operator (FNO) replaces the iterative elastic solver inside a 3D KKS
-phase-field CUDA code. One network covers a range of materials (stiffness ratio,
-elastic anisotropy, Poisson ratio and misfit). In full 3D simulations of a growing
-precipitate it reproduces the solver's microstructure, typically to within 1 % of the
-cells, and runs 3.5–11.7× faster (typically about 7×). When elasticity becomes much
-stronger than in the training data the network loses accuracy; this limit is shown in
-[Section 5](#5-limitations).**
+phase-field CUDA code. One network covers a range of materials. In full 3D simulations of
+a growing precipitate it reproduces the solver's microstructure, typically to within 1 %
+of the cells, and runs 3.5–11.7× faster. When elasticity is much stronger than in the
+training data it loses accuracy ([Section 5](#5-limitations)).**
 
 <p align="center"><img src="figures/fig1_single_ppt_rdbu.png" width="100%"></p>
 
-*A coherent precipitate after 3000 time steps (128³, mid-plane z = 64; c₀ = 0.35,
-μp/μm = 5, Az = 3.3, ν = 0.3, misfit 0.003), computed with the iterative elastic solver
-(left) and with the network in its place (middle). Colour: composition, from blue
-(depleted matrix) to red (precipitate); the colour scale is stretched in the matrix range
-so that the diffusion field around the particle is visible. Right: the composition
-difference between the two runs, on a log scale. It is below 0.001 inside the particle and
-in the matrix, and reaches at most 0.05 in a thin band at the interface (white line). This
-run was not used for training.*
+*A precipitate after 3000 steps (128³, mid-plane), computed with the iterative solver
+(left) and with the network (middle). Right: composition difference, below 0.001 except
+in a thin band at the interface (white line). This run was not used for training.*
+
+📄 **Full equations, training details and every number in tables:
+[results/detailed_method_and_results.pdf](results/detailed_method_and_results.pdf)**
 
 ## Contents
-1. [Summary of results](#1-summary-of-results)
+1. [Summary](#1-summary)
 2. [Method](#2-method)
 3. [Validation](#3-validation)
 4. [Speed](#4-speed)
 5. [Limitations](#5-limitations)
-6. [Code](#code)
 
 ---
 
-## 1. Summary of results
+## 1. Summary
 
-- **Elastic field checked against theory.** For a spherical inclusion (Eshelby problem)
-  the network's displacement agrees with the analytical solution as well as the solver
-  does, to within a few per cent; network and solver differ by 1.4–3.8 %.
-- **Stress field.** Around a growing cuboidal precipitate, the network's stress differs
-  from the solver's by 1.3 % over the whole box.
-- **Same microstructure in full simulations.** In 10 full 3D runs of a single growing
-  precipitate (never seen in training), each run once with the solver and once with the
-  network, the precipitate matches the solver to within 1 % of the cells in 8 runs and to
-  within 2.7 % in all 10. The final radius agrees to within 1 % in every run.
-- **One network for all materials.** Different stiffness, anisotropy and misfit need no
-  retraining.
-- **About 7× faster** for the whole simulation (3.5× to 11.7×, depending on the material).
-- **Limit: strong elasticity.** At misfit 0.007 (more than twice the training misfit) the
-  network still gets the precipitate shape right, but the precipitate grows too slowly:
-  the radius is 1 % too small for μp/μm = 2, 3–4 % for μp/μm = 5 and 14 % for
-  μp/μm = 10 ([Section 5](#5-limitations)).
-
-The details are in [Validation](#3-validation), [Speed](#4-speed) and
-[Limitations](#5-limitations). The trained network is kept with the (non-public) code.
+- **Elastic field matches theory:** around a spherical inclusion the network agrees with
+  the analytical (Eshelby) solution as well as the solver does.
+- **Stress field:** differs from the solver's by 1.3 %.
+- **Same microstructure:** in 10 full 3D runs never seen in training, the precipitate
+  matches the solver to within 1 % of the cells in 8 runs and 2.7 % in all 10.
+- **One network for all materials:** no retraining for a new stiffness, anisotropy or
+  misfit.
+- **About 7× faster** (3.5× to 11.7×).
+- **Limit:** at misfit 0.007 the shape is still right but the precipitate grows too
+  slowly.
 
 ## 2. Method
 
-### 2.1 The problem
-
-At every time step the phase-field code must find the displacement **u** that puts the
-crystal in mechanical equilibrium. The stiffness C changes from matrix to precipitate
-through h(φ), and the precipitate carries a misfit strain ε\*:
+At every time step the code must find the displacement **u** that puts the crystal in
+mechanical equilibrium:
 
 <p align="center"><img src="figures/equations/eq_3cefb9f0.png" width="608"></p>
 
-The code solves this with an iterative FFT method (Moulinec and Suquet). A stiff
-precipitate needs many iterations: 8 at μp/μm = 2, 17 at 5 and 30 at 10. With a stiff
-precipitate this loop takes most of the run time.
-
-### 2.2 The idea
-
-The displacement depends only on the microstructure and the material. A Fourier Neural
-Operator (FNO; Li *et al.*, 2021) is trained to give it in **one pass** instead of many
-iterations. Everything else in the code (strain, driving force, phase-field and
-composition updates) stays exactly the same.
-
-### 2.3 The network, step by step
+The iterative solver needs 8–30 iterations per step, more for a stiffer precipitate. The
+network gives **u** in one pass instead. Everything else in the code stays the same.
 
 <p align="center"><img src="figures/fig0_network_3d_sans.png" width="100%"></p>
 
-**Step 1. Input.** At every grid point: the phase field and three material constants.
-
-<p align="center"><img src="figures/equations/eq_97bc4b19.png" width="308"></p>
-
-**Step 2. Lifting.** The same small matrix P, applied at every point, turns the 4 inputs
-into 24 channels.
-
-<p align="center"><img src="figures/equations/eq_a2e9a71e.png" width="140"></p>
-
-**Step 3. Four Fourier layers.** Each layer adds two parts and applies the GELU
-activation σ:
-- a **global** part: FFT, multiply the 12 lowest modes per axis by learned weights R,
-  inverse FFT. This links every point of the box, as elasticity does;
-- a **local** part: a 1 × 1 convolution W at each point.
+1. **Input:** at every grid point, the phase field and three material constants
+   (μp/μm, Az, ν).
+2. **Lifting:** a point-wise layer turns the 4 inputs into 24 channels.
+3. **Four Fourier layers:** each adds a global part (FFT, learned weights on the 12
+   lowest modes, inverse FFT) and a local part (1 × 1 convolution):
 
 <p align="center"><img src="figures/equations/eq_fb12bd87.png" width="468"></p>
 
-**Step 4. Projection.** A small point-wise network turns the 24 channels into the three
-displacement components.
+4. **Projection:** a small point-wise network gives the three displacement components.
+5. **Misfit:** elasticity is linear in the misfit, so the output is scaled exactly to any
+   misfit.
 
-<p align="center"><img src="figures/equations/eq_11850c0a.png" width="206"></p>
-
-**Step 5. Misfit.** Elasticity is linear in the misfit, so the output is scaled exactly
-to any misfit (the network was trained at ε\*₀ = 0.003):
-
-<p align="center"><img src="figures/equations/eq_a402c14f.png" width="166"></p>
-
-### 2.4 Training
-
-- **Data:** 4300 converged solver solutions: random microstructures (1–5 particles,
-  radius 8–60 cells) with random materials (μp/μm 0.5–10, Az 1–3.5, ν 0.2–0.4), plus 300
-  snapshots of growing precipitates.
-- **Loss:** error in the displacement plus error in the strain (the strain sets the
-  driving force), network N against solver S:
-
-<p align="center"><img src="figures/equations/eq_e204a29b.png" width="319"></p>
-
-- **Cost:** 20 000 updates, 23 minutes on one RTX 3090
-  ([results/training_loss.csv](results/training_loss.csv)). The network is trained on a
-  64³ grid and used on 128³.
+**Training:** 4300 solver solutions (random microstructures and materials, plus
+snapshots of growing precipitates); loss = error in displacement + error in strain;
+23 minutes on one RTX 3090. Trained at 64³, used at 128³.
 
 ## 3. Validation
 
-The network is checked at four levels:
-- **(a)** the elastic field it predicts for unseen microstructures, against the solver;
-- **(b)** the displacement around a spherical inclusion, against the analytical
-  (Eshelby) solution;
-- **(c)** the stress field around a growing precipitate, against the solver;
-- **(d)** full simulations where the network drives the microstructure for thousands of
-  steps.
+### (a) Predicted fields
 
-Section 5 shows a fifth test, at much stronger elasticity, where the network fails.
+On 200 unseen random microstructures and materials the strain error is 1.9 % and the
+displacement error 1.4 %; on snapshots of the test runs below, 0.35–1.9 %
+([results/field_accuracy.csv](results/field_accuracy.csv)).
 
-### (a) Predicted fields match the solver
-
-The network's displacement and strain were compared with the converged solver on
-microstructures it never saw during training, using the relative L2 error
-([results/field_accuracy.csv](results/field_accuracy.csv)):
-
-- **200 random microstructures and materials** (1–5 particles, random stiffness,
-  anisotropy and Poisson ratio): strain error 1.94 % on average (90 % of the samples
-  below 3.47 %), displacement error 1.43 %.
-- **Snapshots of a growing precipitate with each of the 10 test materials of (d):** 0.35 %
-  for the base case, 0.37–0.66 % for the other supersaturations, misfits and the long
-  run, and 0.71–1.93 % for the other stiffness ratios and anisotropies.
-
-### (b) Spherical inclusion: comparison with the analytical solution
-
-A sphere of radius R = 16 cells with misfit 0.003 sits in the centre of the 128³ box.
-Elasticity is isotropic (Az = 1, ν = 0.3), and the precipitate is softer (μp/μm = 0.5) or
-stiffer (2, 5, 10) than the matrix. For an isotropic sphere in an infinite matrix the
-displacement is radial (Eshelby):
-
-- inside, u<sub>r</sub> = ε<sub>c</sub> r; outside, u<sub>r</sub> = ε<sub>c</sub> R³ / r²;
-- ε<sub>c</sub> = 3K<sub>p</sub> ε\* / (3K<sub>p</sub> + 4μ<sub>m</sub>), with K<sub>p</sub> the bulk modulus
-  of the precipitate.
+### (b) Spherical inclusion vs analytical solution
 
 <p align="center"><img src="figures/fig5_eshelby_sphere.png" width="100%"></p>
 
-*Radial displacement along the radius, scaled by its analytical value at the interface:
-analytical (grey), solver (red) and network (black dashed), for four stiffness ratios.*
+*Radial displacement around a sphere (R = 16 cells): analytical (grey), solver (red),
+network (black dashed).*
 
-- **Up to r = 2R** the solver agrees with the analytical solution to within 1.8–3.4 % and
-  the network to within 3.8–5.1 %. Network and solver differ by 1.4–1.6 % for the stiffer
-  precipitates and by 3.8 % for the softer one
-  ([results/field_tests/eshelby_sphere.csv](results/field_tests/eshelby_sphere.csv)).
-- **The peak is about 7 % below the analytical one** in both the solver and the network,
-  because the interface is diffuse (a few cells wide) and not sharp.
-- **Beyond about 2R** both fall below the analytical curve for the same reason: the box is
-  periodic, so the displacement must return to zero half-way to the next image of the
-  particle, while the analytical solution is for an infinite matrix.
+- Network and solver differ by 1.4–3.8 %.
+- Both sit slightly below the analytical curve, because the interface is diffuse and the
+  box is periodic. The network reproduces this.
 
-So the network reproduces the physics of the solver, including the effects of the
-diffuse interface and the periodic box.
-
-### (c) Stress field around a growing precipitate
-
-The microstructure of the base case at step 3000 (from the solver run) was given to both
-the solver and the network, and the stress was computed from each displacement.
+### (c) Stress field
 
 <p align="center"><img src="figures/fig6_stress_field_plasma.png" width="100%"></p>
 
-*Normal stress σ<sub>xx</sub> on the mid-plane, in units of μ<sub>m</sub>ε\*, from the solver (left)
-and the network (middle): strongly compressive inside the particle (about −11), weakly
-compressive or tensile in the matrix. Right: the absolute difference on a log scale.
-White lines: the interface (φ = 0.5).*
+*σxx on the mid-plane (units of μm ε\*): solver, network and their difference.*
 
-- σ<sub>xx</sub> differs by 1.26 % and the hydrostatic stress by 1.24 % (relative L2 over the
-  whole 128³ box,
-  [results/field_tests/cube_ref_stress_error.txt](results/field_tests/cube_ref_stress_error.txt)).
-- The difference is largest in a thin band at the interface, where the stress changes
-  fastest; inside the particle it shows weak ripples, because the network keeps only the
-  lowest 12 Fourier modes per direction.
+- σxx differs by 1.26 %, hydrostatic stress by 1.24 %, mostly in a thin band at the
+  interface.
 
-### (d) Full simulations driven by the network match the solver
+### (d) Full simulations
 
-This is the strictest test. Each case is run twice from the same initial state, once with
-the iterative solver and once with the network in its place. In the network run every
-elastic driving force for 3000 steps (6000 for the long run) comes from the network, so
-any error that accumulated would show up as a different precipitate.
-
-**Parameters of every case.** The base case is c₀ = 0.35, μp/μm = 5, Az = 3.3,
-ν = 0.3, misfit 0.003, one precipitate of initial radius 16 cells, 3000 steps. Each other
-case changes one parameter (bold); all the others keep their base values. For
-example, the Az = 1 case is the base case with an isotropic matrix and precipitate:
-c₀ = 0.35, μp/μm = 5 (μp = 4000, μm = 800), ν = 0.3, misfit 0.003, one precipitate,
-3000 steps.
-
-<p align="center"><img src="figures/fig2_parameters_10cases.png" width="95%"></p>
-
-The full input of each case (also the free-energy and kinetic constants) is listed in
-`results/cases/<case>/parameters.txt`.
-
-**Results at the final step:**
-
-<p align="center"><img src="figures/fig2_results_10cases.png" width="85%"></p>
-
-- R is the equivalent radius in cells.
-- "Cells differ" counts grid cells inside the precipitate (φ > 0.5) in one run but not in
-  the other, as a percentage of the precipitate volume in the solver run.
-
-**Precipitate outlines at step 3000** (mid-plane z = 64): solver red, network black
-dashed. Each row changes one parameter and keeps all the others fixed (listed on the
-right of each row).
-
-*Changing the supersaturation c₀:*
+Each case is run twice, once with the solver and once with the network, for 3000 steps
+(one run 6000). The base case is c₀ = 0.35, μp/μm = 5, Az = 3.3, misfit 0.003; each other
+case changes one of these. Outlines at the final step, solver red, network black dashed:
 
 <p align="center"><img src="figures/fig2a_outlines_c0.png" width="100%"></p>
-
-*Changing the misfit ε\*:*
-
 <p align="center"><img src="figures/fig2b_outlines_misfit.png" width="100%"></p>
-
-*Changing the stiffness ratio μp/μm:*
-
 <p align="center"><img src="figures/fig2c_outlines_stiffness.png" width="100%"></p>
-
-*Changing the elastic anisotropy Az:*
-
 <p align="center"><img src="figures/fig2d_outlines_anisotropy.png" width="100%"></p>
-
-With Az = 1 (isotropic elasticity) and isotropic interface energy the precipitate stays
-nearly spherical; the slight flattening along ⟨100⟩ comes from the periodic box, and the
-same shape appears in a control run with elasticity switched off. A larger Az makes the
-precipitate more cuboidal with {100} faces.
-
-**Size over the whole run.** The network follows the solver from the first to the last
-step. The largest difference in radius at the final step is 0.8 %, for the stiffest case
-(μp/μm = 10):
 
 <p align="center"><img src="figures/fig3_radius_10cases.png" width="100%"></p>
 
-**Every case in detail:** [results/cases/](results/cases/) has, for each run, its full
-parameter list, the composition on the mid-plane at four times for the solver and the
-network with their difference, and a table of radius, cells differing and largest
-composition difference at every saved step.
+- The final radius agrees to within 1 % in every case (largest 0.8 %, μp/μm = 10).
+- Cells that differ: 0.2–1.3 % in 9 cases, 2.6 % for the stiffest precipitate.
+- Per-case parameters and data: [results/cases/](results/cases/).
 
 ## 4. Speed
 
-One NVIDIA RTX 3090; same code, same input, same card
-([results/metrics.csv](results/metrics.csv)).
-
-<p align="center"><img src="figures/fig4_speed_table.png" width="80%"></p>
-
-The network costs the same for every material. The solver gets slower as the stiffness
-contrast grows, so the gain grows with it: 3.5× at μp/μm = 2, about 7× at 5 and 11.7× at 10.
-
-The solver baseline already allocates its work memory once per run instead of once per
-call (bit-identical output), so the speed-ups are measured against the faster version of
-the solver.
+- The network costs 49 ms per step for every material; the solver 207–722 ms, growing
+  with the stiffness contrast.
+- Whole run: **3.5× faster** at μp/μm = 2, **about 7×** at 5 and **11.7×** at 10
+  (one RTX 3090, [results/metrics.csv](results/metrics.csv)).
 
 ## 5. Limitations
 
-### 5.1 Strong elasticity: the network grows the precipitate too slowly
+### 5.1 Strong elasticity
 
-To find where the network stops being reliable, the misfit was raised to 0.007, more than
-twice the training misfit of 0.003, so that elasticity has a much larger effect on growth.
-The supersaturation was raised to c₀ = 0.40 so that the precipitate still grows against
-the larger elastic energy. Two series of 3000 steps were run, each with the solver and
-with the network:
-- **anisotropy:** Az = 1, 2 and 3.3 at μp/μm = 5;
-- **stiffness:** μp/μm = 2, 5 and 10 at Az = 3.3.
-
-**Precipitate outlines at step 3000** (mid-plane z = 64): solver red, network black
-dashed.
-
-*Changing the anisotropy Az at misfit 0.007:*
+At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 
 <p align="center"><img src="figures/fig7a_limit_anisotropy.png" width="100%"></p>
-
-*Changing the stiffness ratio μp/μm at misfit 0.007:*
-
 <p align="center"><img src="figures/fig7b_limit_stiffness.png" width="100%"></p>
-
-- **The shape is still right.** The ratio r⟨111⟩/r⟨100⟩, which measures how cuboidal the
-  precipitate is, agrees to within 0.005 at step 3000 in every case. The network
-  follows the change from a sphere (Az = 1) to a cuboid (Az = 3.3) correctly.
-- **The size is not.** The network precipitate is smaller than the solver's:
-  - μp/μm = 2: radius 0.9 % smaller, 2.8 % of cells differ;
-  - μp/μm = 5: radius 3–4 % smaller, 10–13 % of cells differ;
-  - μp/μm = 10: radius 14 % smaller (33.7 instead of 39.4 cells), 37 % of cells differ.
-- **Why.** The elastic driving force grows with the square of the misfit, so at 0.007 it
-  is about five times larger relative to the chemical driving force than in the training
-  data. The network's small error in the elastic field (1–2 %, see Section 3) then turns
-  into a noticeable error in the growth rate. The error is one-sided: the network
-  slightly over-predicts the elastic energy that resists growth, so the precipitate always
-  grows too slowly. It is largest for the stiffest precipitate, which is also the
-  network's least accurate case at the training misfit (2.6 % in Section 3d).
-
 <p align="center"><img src="figures/fig7c_limit_shape_vs_step.png" width="100%"></p>
 
-*Shape r⟨111⟩/r⟨100⟩ against time step at misfit 0.007: solver (lines) and network (open
-circles). The network follows the solver closely, except for μp/μm = 10, where it is
-slightly too cuboidal between steps 500 and 2000.*
-
-**Range where the network can be used** (within 3 % of cells): misfit up to 0.005
-(tested at μp/μm = 5), stiffness ratio up to 10 (tested at misfit 0.003), and misfit 0.007
-only for μp/μm ≤ 2. Outside this range (for example a stiff precipitate with a large
-misfit) it still gives the right shape trend, but not the right size or growth rate. All numbers are in
-[results/strong_elasticity/](results/strong_elasticity/).
+- **Shape right:** r⟨111⟩/r⟨100⟩ agrees to within 0.005.
+- **Size wrong:** the network precipitate is smaller, by 1 % at μp/μm = 2, 3–4 % at 5 and
+  14 % at 10. The elastic force is about five times stronger relative to the chemical
+  force than in training, so the small field error becomes a growth-rate error.
+- **Usable range** (within 3 % of cells): misfit ≤ 0.005; μp/μm ≤ 10 at misfit 0.003;
+  misfit 0.007 only for μp/μm ≤ 2. Data: [results/strong_elasticity/](results/strong_elasticity/).
 
 ### 5.2 Other limitations
 
-- **Close, not exact.** Strain error about 1–2 %, interface shifts below one cell.
-  Iterating the solver to full tolerance from the network prediction was tested: it gives
-  the solver's result exactly, but is slower than the solver alone, because the solver
-  already starts each step from the previous step's displacement. Only a fixed small
-  number of solver iterations after the network could help, and this was not tested.
-- **No warning outside the training data.** The network gives no error estimate of its
-  own; a check with the solver residual would be needed for production use.
-- **Both phases share Az and ν.** The training materials differ in stiffness ratio only;
-  a precipitate with its own anisotropy or Poisson ratio was not tested.
-- **Tested at 128³ with one precipitate in full runs.** Microstructures with up to five
-  particles were tested only for the elastic field (Section 3a), not in full runs.
-- **Little gain without stiffness contrast.** At μp/μm = 2 the solver needs only 8
-  iterations and the network is 3.5× faster; with equal stiffness the solver needs 2 and
-  would be faster than the network.
+- Close, not exact: strain error 1–2 %, interface shifts below one cell.
+- No error estimate of its own outside the training data.
+- Both phases share Az and ν.
+- Full runs tested with one precipitate at 128³.
+- Little gain without stiffness contrast: with equal stiffness the solver needs only 2
+  iterations.
 
 ## Code
 
-The source code is not publicly available. This repository contains the results, figures and data only. Access to the code can be requested from the author.
+The source code is not publicly available. This repository contains the results, figures
+and data only. Access to the code can be requested from the author.
 
 ## References
 
-- Z. Li, N. Kovachki, K. Azizzadenesheli, B. Liu, K. Bhattacharya, A. Stuart, A. Anandkumar,
-  *Fourier Neural Operator for Parametric Partial Differential Equations*, ICLR (2021).
+- Z. Li *et al.*, *Fourier Neural Operator for Parametric Partial Differential
+  Equations*, ICLR (2021).
 - J. R. Mianroodi, N. H. Siboni, D. Raabe, *Teaching solid mechanics to artificial
-  intelligence — a fast solver for heterogeneous materials*, npj Computational Materials 7, 99 (2021).
-- H. Moulinec, P. Suquet, *A numerical method for computing the overall response of
-  nonlinear composites with complex microstructure*, Comput. Methods Appl. Mech. Eng. 157, 69–94 (1998).
+  intelligence — a fast solver for heterogeneous materials*, npj Comput. Mater. 7, 99 (2021).
+- H. Moulinec, P. Suquet, Comput. Methods Appl. Mech. Eng. 157, 69–94 (1998).

@@ -3,6 +3,9 @@
 All runs: 128³ KKS phase field with coherent elasticity, one NVIDIA RTX 3090. Each case
 was run with the iterative elastic solver and with the network, from the same initial state.
 
+- `detailed_method_and_results.pdf`: the full equations (phase-field elasticity, solver,
+  network, training) and every result in tables.
+
 - `metrics.csv`: one row per case at the final step: parameters, radius (solver / network),
   cells differing, largest composition difference, solver iterations and elastic time per
   step, network elastic time per step, run times, speed-up.
@@ -11,7 +14,7 @@ was run with the iterative elastic solver and with the network, from the same in
   with each of the 10 test materials.
 - `field_tests/eshelby_sphere.csv`: spherical inclusion (Az 1, R 16 cells, misfit 0.003):
   radial displacement at the interface from theory, solver and network, and the relative
-  error of each up to r = 2R, for μp/μm 0.5, 2, 5 and 10.
+  error of each between r = 0.25R and 2R, for μp/μm 0.5, 2, 5 and 10.
 - `field_tests/cube_ref_stress_error.txt`: stress difference between network and solver
   for the base-case microstructure at step 3000.
 - `training_loss.csv`: training loss every 2000 updates.
