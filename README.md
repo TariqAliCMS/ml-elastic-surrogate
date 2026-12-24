@@ -104,7 +104,7 @@ case changes one of these. Outlines at the final step, solver red, network black
 <p align="center"><img src="figures/fig2c_outlines_stiffness.png" width="100%"></p>
 <p align="center"><img src="figures/fig2d_outlines_anisotropy.png" width="100%"></p>
 
-<p align="center"><img src="figures/fig3_radius_10cases.png" width="100%"></p>
+<p align="center"><img src="figures/fig3_radius_notitle.png" width="100%"></p>
 
 - The final radius agrees to within 1 % in every case (largest 0.8 %, μp/μm = 10).
 - Cells that differ: 0.2–1.3 % in 9 cases, 2.6 % for the stiffest precipitate.
@@ -125,7 +125,7 @@ At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 
 <p align="center"><img src="figures/fig7a_limit_anisotropy.png" width="100%"></p>
 <p align="center"><img src="figures/fig7b_limit_stiffness.png" width="100%"></p>
-<p align="center"><img src="figures/fig7c_limit_shape_vs_step.png" width="100%"></p>
+<p align="center"><img src="figures/fig7c_shape_vs_step_notitle.png" width="100%"></p>
 
 - **Shape right:** r⟨111⟩/r⟨100⟩ agrees to within 0.005.
 - **Size wrong:** the network precipitate is smaller, by 1 % at μp/μm = 2, 3–4 % at 5 and
