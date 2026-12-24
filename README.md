@@ -4,7 +4,8 @@
 phase-field CUDA code. One network covers a range of materials. In full 3D simulations of
 a growing precipitate it reproduces the solver's microstructure, typically to within 1 %
 of the cells, and runs 3.5–11.7× faster. When elasticity is much stronger than in the
-training data it loses accuracy ([Section 5](#5-limitations)).**
+training data it loses accuracy ([Section 6](#6-limitations)). The same approach also
+reproduces a 2D solver ([Section 5](#5-second-solver-2d-anisotropic-precipitate-shapes)).**
 
 <p align="center"><img src="figures/fig1_single_ppt_rdbu.png" width="100%"></p>
 
@@ -20,7 +21,8 @@ in a thin band at the interface (white line). This run was not used for training
 2. [Method](#2-method)
 3. [Validation](#3-validation)
 4. [Speed](#4-speed)
-5. [Limitations](#5-limitations)
+5. [Second solver: 2D anisotropic precipitate shapes](#5-second-solver-2d-anisotropic-precipitate-shapes)
+6. [Limitations](#6-limitations)
 
 ---
 
@@ -117,9 +119,41 @@ case changes one of these. Outlines at the final step, solver red, network black
 Times per step are for the elastic part only; the speed-up is for the whole run
 ([results/metrics.csv](results/metrics.csv)).
 
-## 5. Limitations
+## 5. Second solver: 2D anisotropic precipitate shapes
 
-### 5.1 Strong elasticity
+The same idea was applied to a second code: the 2D KKS solver of
+[anisotropic-precipitate-shapes](https://github.com/TariqAliCMS/anisotropic-precipitate-shapes).
+Two 2D networks (4 Fourier layers, 32 channels, 16 modes; inputs h(φ) and A) were trained
+on runs with other values of A: one for the 512² cases (A 0.2–4.5, trained at 128²) and one
+for the 1024² star cases (A 0.75–4.5, c₀ 0.30 and 0.40, trained at 256²). Every elastic
+case was then rerun with the network in place of the solver, from the same smooth seed.
+The network output is averaged over the 8 rotations and mirrors of the square, so the
+result keeps the 4-fold symmetry of the problem.
+
+<p align="center"><img src="figures/fig8_2d_outlines_solver_vs_network.png" width="100%"></p>
+
+*Final precipitate outline: solver (red) and network (dashed black), for all eight elastic
+cases of the 2D repository.*
+
+- **Square, diamond and all stars:** radius within 0.1–1.7 % of the solver; shape factor A4
+  0.105 vs 0.110 (square) and −0.102 vs −0.100 (diamond); arm/face of the stars within 6 %
+  (A = 3: 2.49 vs 2.49; A = 4: 2.56 vs 2.62); 0.7–5.2 % of the cells differ.
+- **A = 1 fails:** the solver gives a circle, the network a four-lobed shape (arm/face 0.76,
+  17 % of cells). With A = 1 the true elastic force has no preferred direction, so the
+  network's small 4-fold error alone sets the shape.
+- **No speed gain here:** precipitate and matrix have the same stiffness, so the solver
+  needs only 2 iterations per step (1.9 ms at 512², 5.6 ms at 1024²). The network costs
+  1.9 / 7.6 ms, and 12 / 53 ms with the 8-fold averaging. The gain of Section 4 needs a
+  stiffness difference between the phases.
+- Without the 8-fold averaging the radii are the same but one star arm grows too long
+  (5–9 % of cells differ).
+
+Every figure of the 2D repository remade with the network, both outline comparisons and
+all numbers: [results/2d_precipitate_shapes/](results/2d_precipitate_shapes/).
+
+## 6. Limitations
+
+### 6.1 Strong elasticity
 
 At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 
@@ -134,7 +168,7 @@ At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 - **Usable range** (within 3 % of cells): misfit ≤ 0.005; μp/μm ≤ 10 at misfit 0.003;
   misfit 0.007 only for μp/μm ≤ 2. Data: [results/strong_elasticity/](results/strong_elasticity/).
 
-### 5.2 Other limitations
+### 6.2 Other limitations
 
 - Close, not exact: strain error 1–2 %, interface shifts below one cell.
 - No error estimate of its own outside the training data.
