@@ -123,30 +123,31 @@ Times per step are for the elastic part only; the speed-up is for the whole run
 
 The same idea was applied to a second code: the 2D KKS solver of
 [anisotropic-precipitate-shapes](https://github.com/TariqAliCMS/anisotropic-precipitate-shapes).
-Two 2D networks (4 Fourier layers, 32 channels, 16 modes; inputs h(φ) and A) were trained
-on runs with other values of A: one for the 512² cases (A 0.2–4.5, trained at 128²) and one
-for the 1024² star cases (A 0.75–4.5, c₀ 0.30 and 0.40, trained at 256²). Every elastic
-case was then rerun with the network in place of the solver, from the same smooth seed.
-The network output is averaged over the 8 rotations and mirrors of the square, so the
-result keeps the 4-fold symmetry of the problem.
+Two 2D networks (4 Fourier layers, 32 channels, 20 Fourier modes kept inside a circle;
+inputs h(φ) and A) were trained on runs with other values of A, all grown from the same
+smooth seed as the test cases: one for the 512² cases (A 0.2–4.5, trained at 128²) and one
+for the 1024² star cases (A 0.5–4.5, c₀ 0.30–0.45, trained at 256²). Every elastic case was
+then rerun with the network in place of the solver. The network output is averaged over the
+8 rotations and mirrors of the square, so the result keeps the 4-fold symmetry of the problem.
 
-<p align="center"><img src="figures/fig8_2d_outlines_solver_vs_network.png" width="100%"></p>
+<p align="center"><img src="figures/fig8_2d_outlines_solver_vs_network_v2.png" width="100%"></p>
 
 *Final precipitate outline: solver (red) and network (dashed black), for all eight elastic
 cases of the 2D repository.*
 
-- **Square, diamond and all stars:** radius within 0.1–1.7 % of the solver; shape factor A4
-  0.105 vs 0.110 (square) and −0.102 vs −0.100 (diamond); arm/face of the stars within 6 %
-  (A = 3: 2.49 vs 2.49; A = 4: 2.56 vs 2.62); 0.7–5.2 % of the cells differ.
-- **A = 1 fails:** the solver gives a circle, the network a four-lobed shape (arm/face 0.76,
-  17 % of cells). With A = 1 the true elastic force has no preferred direction, so the
-  network's small 4-fold error alone sets the shape.
+- **All eight cases match:** radius within 0.1–1.0 % of the solver; 0.8–3.2 % of the cells
+  differ.
+- **Shape:** A4 0.105 vs 0.109 (square) and −0.102 vs −0.101 (diamond); star arm/face within
+  3 % (A = 3: 2.49 vs 2.56; A = 4: 2.56 vs 2.62).
+- **A = 1 is a circle:** arm/face 0.99 (solver 1.00), 0.8 % of the cells differ. With A = 1
+  the elastic force has no preferred direction, so this is the hardest test of grid bias.
+  Two things are needed: training runs grown from a smooth seed (a staircase seed leaves a
+  4-fold imprint in the data) and Fourier modes kept inside a circle rather than a square.
 - **No speed gain here:** precipitate and matrix have the same stiffness, so the solver
-  needs only 2 iterations per step (1.9 ms at 512², 5.6 ms at 1024²). The network costs
-  1.9 / 7.6 ms, and 12 / 53 ms with the 8-fold averaging. The gain of Section 4 needs a
-  stiffness difference between the phases.
-- Without the 8-fold averaging the radii are the same but one star arm grows too long
-  (5–9 % of cells differ).
+  needs only 2 iterations per step (1.9 ms at 512², 5.6 ms at 1024²). The network is slower
+  than that, and the 8-fold averaging multiplies its cost by 8. The gain of Section 4 needs
+  a stiffness difference between the phases.
+- Without the 8-fold averaging the radii are the same and 1.1–4.1 % of the cells differ.
 
 The figures of the 2D repository remade with the network (elastic cases), both outline comparisons and
 all numbers: [results/2d_precipitate_shapes/](results/2d_precipitate_shapes/).
