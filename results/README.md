@@ -12,7 +12,7 @@ was run with the iterative elastic solver and with the network, from the same in
 - `field_accuracy.csv`: strain and displacement error of the network vs the converged
   solver, on 200 unseen random microstructures and on snapshots of growing precipitates
   with each of the 10 test materials.
-- `field_tests/eshelby_sphere.csv`: spherical inclusion (Az 1, R 16 cells, misfit 0.003):
+- `field_tests/eshelby_sphere.csv`: spherical inclusion (A 1, R 16 cells, misfit 0.003):
   radial displacement at the interface from theory, solver and network, and the relative
   error of each between r = 0.25R and 2R, for μp/μm 0.5, 2, 5 and 10.
 - `field_tests/cube_ref_stress_error.txt`: stress difference between network and solver
@@ -26,18 +26,18 @@ was run with the iterative elastic solver and with the network, from the same in
 
 Cases in `cases/` (each changes one parameter of the base case):
 
-- `base`: base case: c₀ 0.35, μp/μm 5 (μp 4000, μm 800), Az 3.3, ν 0.3, misfit 0.003,
+- `base`: base case: c₀ 0.35, μp/μm 5 (μp 4000, μm 800), A 3.3, ν 0.3, misfit 0.003,
   one precipitate of initial radius 16 cells, 3000 steps;
 - `c0_0.25`, `c0_0.45`: c₀ 0.25 and 0.45;
 - `long6000`: 6000 steps;
 - `eps0.002`, `eps0.005`: misfit 0.002 and 0.005;
 - `mup1600`, `mup8000`: μp/μm 2 and 10;
-- `Az2.0`, `Az1.0`: Az 2 and 1 (isotropic), in both matrix and precipitate.
+- `A2.0`, `A1.0`: A 2 and 1 (isotropic), in both matrix and precipitate.
 
 Strong-elasticity cases in `strong_elasticity/` (Section 5 of the main README; the network
 is outside its reliable range here): all c₀ 0.40, misfit 0.007, ν 0.3, one precipitate of
 initial radius 16 cells, 3000 steps. Same files per case as in `cases/`, plus
 `metrics.csv` with the radius and shape r⟨111⟩/r⟨100⟩ of both runs.
 
-- `m_Az1`, `m_Az2`, `m_Az3.3`: Az 1, 2 and 3.3 at μp/μm 5;
-- `m_mu2`, `m_mu10`: μp/μm 2 and 10 at Az 3.3 (μp/μm 5 is `m_Az3.3`).
+- `m_A1`, `m_A2`, `m_A3.3`: A 1, 2 and 3.3 at μp/μm 5;
+- `m_mu2`, `m_mu10`: μp/μm 2 and 10 at A 3.3 (μp/μm 5 is `m_A3.3`).

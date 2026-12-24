@@ -1,9 +1,9 @@
-Az = 1 (isotropic)
+A = 1 (isotropic)
 
 supersaturation c0          0.35
 matrix shear modulus mu_m   800
 precipitate shear modulus   4000   (mu_p/mu_m = 5)
-Zener anisotropy Az         1 (matrix) / 1 (precipitate)   = isotropic
+Zener anisotropy A          1 (matrix) / 1 (precipitate)   = isotropic
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
 misfit (dilatational) eps*  0.003
 time steps                  3000   (dt = 0.1)

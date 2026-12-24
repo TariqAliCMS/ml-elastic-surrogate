@@ -47,10 +47,10 @@ mechanical equilibrium:
 The iterative solver needs 8–30 iterations per step, more for a stiffer precipitate. The
 network gives **u** in one pass instead. Everything else in the code stays the same.
 
-<p align="center"><img src="figures/fig0_network_3d_sans.png" width="100%"></p>
+<p align="center"><img src="figures/fig0_network_3d_v2.png" width="100%"></p>
 
 1. **Input:** at every grid point, the phase field and three material constants
-   (μp/μm, Az, ν).
+   (μp/μm, the Zener anisotropy ratio A = 2C₄₄/(C₁₁ − C₁₂), and ν).
 2. **Lifting:** a point-wise layer turns the 4 inputs into 24 channels.
 3. **Four Fourier layers:** each adds a global part (FFT, learned weights on the 12
    lowest modes, inverse FFT) and a local part (1 × 1 convolution):
@@ -96,15 +96,15 @@ network (black dashed).*
 ### (d) Full simulations
 
 Each case is run twice, once with the solver and once with the network, for 3000 steps
-(one run 6000). The base case is c₀ = 0.35, μp/μm = 5, Az = 3.3, misfit 0.003; each other
+(one run 6000). The base case is c₀ = 0.35, μp/μm = 5, A = 3.3, misfit 0.003; each other
 case changes one of these. Outlines at the final step, solver red, network black dashed:
 
-<p align="center"><img src="figures/fig2a_outlines_c0.png" width="100%"></p>
-<p align="center"><img src="figures/fig2b_outlines_misfit.png" width="100%"></p>
-<p align="center"><img src="figures/fig2c_outlines_stiffness.png" width="100%"></p>
-<p align="center"><img src="figures/fig2d_outlines_anisotropy.png" width="100%"></p>
+<p align="center"><img src="figures/fig2a_outlines_c0_v2.png" width="100%"></p>
+<p align="center"><img src="figures/fig2b_outlines_misfit_v2.png" width="100%"></p>
+<p align="center"><img src="figures/fig2c_outlines_stiffness_v2.png" width="100%"></p>
+<p align="center"><img src="figures/fig2d_outlines_anisotropy_v2.png" width="100%"></p>
 
-<p align="center"><img src="figures/fig3_radius_notitle.png" width="100%"></p>
+<p align="center"><img src="figures/fig3_radius_v2.png" width="100%"></p>
 
 - The final radius agrees to within 1 % in every case (largest 0.8 %, μp/μm = 10).
 - Cells that differ: 0.2–1.3 % in 9 cases, 2.6 % for the stiffest precipitate.
@@ -123,9 +123,9 @@ Times per step are for the elastic part only; the speed-up is for the whole run
 
 At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 
-<p align="center"><img src="figures/fig7a_limit_anisotropy.png" width="100%"></p>
-<p align="center"><img src="figures/fig7b_limit_stiffness.png" width="100%"></p>
-<p align="center"><img src="figures/fig7c_shape_vs_step_notitle.png" width="100%"></p>
+<p align="center"><img src="figures/fig7a_limit_anisotropy_v2.png" width="100%"></p>
+<p align="center"><img src="figures/fig7b_limit_stiffness_v2.png" width="100%"></p>
+<p align="center"><img src="figures/fig7c_shape_vs_step_v2.png" width="100%"></p>
 
 - **Shape right:** r⟨111⟩/r⟨100⟩ agrees to within 0.005.
 - **Size wrong:** the network precipitate is smaller, by 1 % at μp/μm = 2, 3–4 % at 5 and
@@ -138,7 +138,7 @@ At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 
 - Close, not exact: strain error 1–2 %, interface shifts below one cell.
 - No error estimate of its own outside the training data.
-- Both phases share Az and ν.
+- Both phases share A and ν.
 - Full runs tested with one precipitate at 128³.
 - Little gain without stiffness contrast: with equal stiffness the solver needs only 2
   iterations.

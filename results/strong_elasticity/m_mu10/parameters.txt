@@ -1,7 +1,7 @@
 supersaturation c0          0.4
 matrix shear modulus mu_m   800
 precipitate shear modulus   8000   (mu_p/mu_m = 10)
-Zener anisotropy Az         3.3 (matrix) / 3.3 (precipitate)
+Zener anisotropy A          3.3 (matrix) / 3.3 (precipitate)
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
 misfit (dilatational) eps*  0.007
 time steps                  3000   (dt = 0.1)

@@ -1,11 +1,9 @@
-Az = 2 (weaker anisotropy)
-
-supersaturation c0          0.35
+supersaturation c0          0.4
 matrix shear modulus mu_m   800
 precipitate shear modulus   4000   (mu_p/mu_m = 5)
-Zener anisotropy Az         2 (matrix) / 2 (precipitate)
+Zener anisotropy A          2 (matrix) / 2 (precipitate)
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
-misfit (dilatational) eps*  0.003
+misfit (dilatational) eps*  0.007
 time steps                  3000   (dt = 0.1)
 precipitates                1, initial radius 16 cells, box centre
 grid                        128x128x128 periodic, dx = 0.5
