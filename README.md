@@ -148,7 +148,7 @@ cases of the 2D repository.*
 - Without the 8-fold averaging the radii are the same but one star arm grows too long
   (5–9 % of cells differ).
 
-Every figure of the 2D repository remade with the network, both outline comparisons and
+The figures of the 2D repository remade with the network (elastic cases), both outline comparisons and
 all numbers: [results/2d_precipitate_shapes/](results/2d_precipitate_shapes/).
 
 ## 6. Limitations
