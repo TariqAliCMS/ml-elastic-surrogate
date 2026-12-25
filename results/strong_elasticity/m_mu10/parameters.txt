@@ -1,6 +1,6 @@
 supersaturation c0          0.4
-matrix shear modulus mu_m   800
-precipitate shear modulus   8000   (mu_p/mu_m = 10)
+matrix Young modulus E_m    2080
+precipitate Young modulus   20800   (E_p/E_m = 10)
 Zener anisotropy A          3.3 (matrix) / 3.3 (precipitate)
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
 misfit (dilatational) eps*  0.007

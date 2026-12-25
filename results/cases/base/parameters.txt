@@ -1,8 +1,8 @@
-base case (c₀ 0.35, μp/μm 5, A 3.3, misfit 0.003)
+base case (c₀ 0.35, Ep/Em 5, A 3.3, misfit 0.003)
 
 supersaturation c0          0.35
-matrix shear modulus mu_m   800
-precipitate shear modulus   4000   (mu_p/mu_m = 5)
+matrix Young modulus E_m    2080
+precipitate Young modulus   10400   (E_p/E_m = 5)
 Zener anisotropy A          3.3 (matrix) / 3.3 (precipitate)
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
 misfit (dilatational) eps*  0.003
