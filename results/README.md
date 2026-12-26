@@ -31,8 +31,8 @@ Cases in `cases/` (each changes one parameter of the base case):
 - `c0_0.25`, `c0_0.45`: c₀ 0.25 and 0.45;
 - `long6000`: 6000 steps;
 - `eps0.002`, `eps0.005`: misfit 0.002 and 0.005;
-- `mup1600`, `mup8000`: Ep/Em 2 and 10;
-- `A2.0`, `A1.0`: A 2 and 1 (isotropic), in both matrix and precipitate.
+- `mup400`, `mup8000`: Ep/Em 0.5 and 10;
+- `A2.0`, `A0.5`: A 2 and 0.5, in both matrix and precipitate.
 
 Strong-elasticity cases in `strong_elasticity/` (Section 6 of the main README; the network
 is outside its reliable range here): all c₀ 0.40, misfit 0.007, ν 0.3, one precipitate of

@@ -1,9 +1,9 @@
-A = 1 (isotropic)
+A = 0.5 (anisotropy below 1)
 
 supersaturation c0          0.35
 matrix Young modulus E_m    2080
 precipitate Young modulus   10400   (E_p/E_m = 5)
-Zener anisotropy A          1 (matrix) / 1 (precipitate)   = isotropic
+Zener anisotropy A          0.5 (matrix) / 0.5 (precipitate)
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
 misfit (dilatational) eps*  0.003
 time steps                  3000   (dt = 0.1)

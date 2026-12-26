@@ -1,8 +1,8 @@
-Ep/Em = 2 (softer precipitate)
+Ep/Em = 0.5 (precipitate softer than the matrix)
 
 supersaturation c0          0.35
 matrix Young modulus E_m    2080
-precipitate Young modulus   4160   (E_p/E_m = 2)
+precipitate Young modulus   1040   (E_p/E_m = 0.5)
 Zener anisotropy A          3.3 (matrix) / 3.3 (precipitate)
 Poisson ratio nu            0.3 (matrix) / 0.3 (precipitate)
 misfit (dilatational) eps*  0.003

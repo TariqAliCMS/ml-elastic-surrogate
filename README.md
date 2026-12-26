@@ -32,7 +32,7 @@ in a thin band at the interface (white line). This run was not used for training
   the analytical (Eshelby) solution as well as the solver does.
 - **Stress field:** differs from the solver's by 1.3 %.
 - **Same microstructure:** in 10 full 3D runs never seen in training, the precipitate
-  matches the solver to within 1 % of the cells in 8 runs and 2.7 % in all 10.
+  matches the solver to within 1 % of the cells in 7 runs and 2.7 % in all 10.
 - **One network for all materials:** no retraining for a new stiffness, anisotropy or
   misfit.
 - **About 7× faster** (3.5× to 11.7×).
@@ -73,7 +73,7 @@ snapshots of growing precipitates); loss = error in displacement + error in stra
 ### (a) Predicted fields
 
 On 200 unseen random microstructures and materials the strain error is 1.9 % and the
-displacement error 1.4 %; on snapshots of the test runs below, 0.35–1.9 %
+displacement error 1.4 %; on snapshots of growing precipitates with 10 test materials, 0.35–1.9 %
 ([results/field_accuracy.csv](results/field_accuracy.csv)).
 
 ### (b) Spherical inclusion vs analytical solution
@@ -100,18 +100,19 @@ case changes one of these. Outlines at the final step, solver red, network black
 
 <p align="center"><img src="figures/fig2a_outlines_c0_e.png" width="100%"></p>
 <p align="center"><img src="figures/fig2b_outlines_misfit_e.png" width="100%"></p>
-<p align="center"><img src="figures/fig2c_outlines_stiffness_e.png" width="100%"></p>
-<p align="center"><img src="figures/fig2d_outlines_anisotropy_e.png" width="100%"></p>
+<p align="center"><img src="figures/fig2c_outlines_stiffness_d.png" width="100%"></p>
+<p align="center"><img src="figures/fig2d_outlines_anisotropy_d.png" width="100%"></p>
 
-<p align="center"><img src="figures/fig3_radius_e.png" width="100%"></p>
+<p align="center"><img src="figures/fig3_radius_d.png" width="100%"></p>
 
 - The final radius agrees to within 1 % in every case (largest 0.8 %, Ep/Em = 10).
-- Cells that differ: 0.2–1.3 % in 9 cases, 2.6 % for the stiffest precipitate.
+- Cells that differ: 0.2–1.3 % in 8 cases; 2.2 % for A = 0.5 (outside the training range
+  A = 1–3.5) and 2.6 % for the stiffest precipitate.
 - Per-case parameters and data: [results/cases/](results/cases/).
 
 ## 4. Speed
 
-<p align="center"><img src="figures/fig4_speed_table_plain_e.png" width="90%"></p>
+<p align="center"><img src="figures/fig4_speed_table_plain_d.png" width="90%"></p>
 
 Times per step are for the elastic part only; the speed-up is for the whole run
 ([results/metrics.csv](results/metrics.csv)).
