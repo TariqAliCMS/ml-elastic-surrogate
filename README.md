@@ -37,7 +37,8 @@ in a thin band at the interface (white line). This run was not used for training
   matches the solver to within 1 % of the cells in 7 runs and 2.7 % in all 10.
 - **About 7× faster** (3.5× to 11.7×), more for a stiffer precipitate.
 - **Works for a second code:** a 2D version reproduces the precipitate shapes of a 2D
-  solver, including a circle for isotropic elasticity.
+  solver in 13 of 14 runs (square, diamond, circle and stars); the one failure is above its
+  training range.
 - **Limit:** at misfit 0.007 the shape is still right but the precipitate grows too
   slowly.
 
@@ -136,40 +137,98 @@ The same idea was applied to a second code: the 2D KKS solver of
 [anisotropic-precipitate-shapes](https://github.com/TariqAliCMS/anisotropic-precipitate-shapes),
 where the elastic anisotropy A sets the precipitate shape (square, rotated square, circle,
 or a four-armed star at high supersaturation). Both phases have the same stiffness there,
-so A is the only material input.
+so A is the only material input. Misfit 1 %, ν = 0.3.
 
 - **Networks:** two 2D networks, 4 Fourier layers, 32 channels, 20 Fourier modes kept
   inside a circle; inputs h(φ) and A. One for the 512² cases (trained at 128² on
-  A 0.2–4.5) and one for the 1024² star cases (trained at 256² on A 0.5–4.5, c₀ 0.30–0.45;
-  c₀ is called c∞ in that repository).
+  A = 0.2, 0.5, 1, 2.5, 4.5 at c₀ 0.30) and one for the 1024² star cases (trained at 256² on
+  A 0.5–4.5 at c₀ 0.30–0.45; c₀ is called c∞ in that repository).
 - **Training data:** runs with other values of A, all grown from the same smooth seed as
   the test cases.
-- **Test:** every elastic case of that repository rerun with the network in place of the
-  solver. The network output is averaged over the 8 rotations and mirrors of the square,
-  so the result keeps the 4-fold symmetry of the problem.
+- **Symmetry:** the network output is averaged over the 8 rotations and mirrors of the
+  square, so the result keeps the 4-fold symmetry of the problem.
 
-<p align="center"><img src="figures/fig8_2d_outlines_solver_vs_network_v2.png" width="100%"></p>
+The tests follow the same steps as in 3D, from a single elastic solve to a full simulation.
 
-*Final precipitate outline: solver (red) and network (dashed black), for all eight elastic
-cases of the 2D repository.*
+### (a) Predicted fields
 
-- **All eight cases match:** radius within 0.1–1.0 % of the solver; 0.8–3.2 % of the cells
-  differ.
-- **Shape:** A4 0.105 vs 0.109 (square) and −0.102 vs −0.101 (diamond); star arm/face
-  2.7–4.6 % larger than the solver's (A = 3: 2.49 vs 2.56; A = 4: 2.56 vs 2.62).
+One elastic solve by the solver and one by the network on the same microstructure, at 4
+times in each of the 14 runs of (d):
+
+<p align="center"><img src="figures/fig12_2d_field_errors.png" width="70%"></p>
+
+- Inside the training range: displacement error 0.06–0.8 %, strain 0.8–1.7 %, stress
+  1.1–2.8 %.
+- Outside it (\*): strain 3.1 % at A = 6 and 2.5 % at A = 5.5.
+
+### (b) Circular inclusion vs analytical solution
+
+Isotropic (A = 1) circle of radius 20, 40 and 80 cells in the 512² box:
+
+<p align="center"><img src="figures/fig10_2d_circle_inclusion.png" width="100%"></p>
+
+*Radial displacement along x through the centre, scaled by the analytical value at the
+interface. The analytical (plane-strain Eshelby) solution includes the periodic-box term
+−f ε<sub>in</sub> r, with f the area fraction of the circle.*
+
+- Network vs solver: 0.3–1.1 %. Solver vs analytical: 0.3–1.0 %; network vs analytical:
+  0.7–1.3 % (r between 0.25R and 2R).
+
+### (c) Stress field
+
+<p align="center"><img src="figures/fig11_2d_stress_maps.png" width="100%"></p>
+
+*σxx (units of E ε\*) for the square (A = 3.3) and the star (A = 4, c₀ = 0.45) at the
+final step: solver, network and their difference.*
+
+- The difference is below 1 % of E ε\* away from the interface and largest in a thin band
+  along it.
+
+### (d) Full simulations
+
+Every elastic case of the 2D repository, rerun with the network in place of the solver:
+
+<p align="center"><img src="figures/fig8_2d_outlines_solver_vs_network_c0.png" width="100%"></p>
+
+Six new cases: A values between the training values, a star with its arms along x and y
+(A < 1), and two values above the training range (outside):
+
+<p align="center"><img src="figures/fig9_2d_outlines_new_cases.png" width="100%"></p>
+
+*Final outline: solver (red) and network (dashed black).*
+
+- **13 of 14 cases match:** radius within 1.1 % of the solver; 0.8–4.0 % of the cells
+  differ (largest for the A = 0.6 star).
+- **Shape:** A4 0.105 vs 0.109 (square) and −0.102 vs −0.101 (diamond); the star arms are
+  1.6–5.5 % longer than the solver's (A = 4: arm/face 2.56 vs 2.62).
 - **A = 1 is a circle:** arm/face 0.99 (solver 1.00), 0.8 % of the cells differ. With A = 1
   the elastic force has no preferred direction, so this is the hardest test of grid bias.
   Two things are needed: training runs grown from a smooth seed (a staircase seed leaves a
   4-fold imprint in the data) and Fourier modes kept inside a circle rather than a square.
-- **No speed gain here:** precipitate and matrix have the same stiffness, so the solver
-  needs only 2 iterations per step (1.9 ms at 512², 5.6 ms at 1024²). The network is slower
-  than that, and the 8-fold averaging multiplies its cost by 8. The gain of Section 4 needs
-  a stiffness difference between the phases.
-- **Without the 8-fold averaging:** the radii are the same and 1.1–4.1 % of the cells
-  differ.
+- **Above the training range:** A = 5.5 (star) still matches, 2.1 % of the cells. A = 6
+  (square) keeps the right shape (A4 0.110 vs 0.112) but grows 4.9 % too small, and 9.7 %
+  of the cells differ.
 
-The figures of the 2D repository remade with the network (elastic cases), both outline comparisons and
-all numbers: [results/2d_precipitate_shapes/](results/2d_precipitate_shapes/).
+### (e) Shape during growth
+
+<p align="center"><img src="figures/fig13_2d_shape_vs_step.png" width="100%"></p>
+
+*Left: shape factor A4 of the 512² cases (positive = square, negative = diamond). Right:
+arm/face ratio of the stars at c₀ = 0.45 (1 = circle; below 1 the arms point along x and
+y). Solver solid, network dashed.*
+
+- The network follows the solver over the whole run, not only at the final step.
+
+### Speed
+
+No speed gain here: precipitate and matrix have the same stiffness, so the solver needs only
+2 iterations per step (1.9 ms at 512², 5.6 ms at 1024²). The network is slower than that,
+and the 8-fold averaging multiplies its cost by 8. The gain of Section 4 needs a stiffness
+difference between the phases. Without the averaging the radii are the same and 1.1–4.1 %
+of the cells differ.
+
+All numbers, per-step shapes and the figures of the 2D repository remade with the network:
+[results/2d_precipitate_shapes/](results/2d_precipitate_shapes/).
 
 ## 6. Limitations
 
@@ -193,6 +252,7 @@ At misfit 0.007 (more than twice the training misfit, c₀ = 0.40):
 - Close, not exact: strain error 1–2 %, interface shifts below one cell.
 - No error estimate of its own outside the training data.
 - Both phases share A and ν.
+- Above the training range it can fail: the 2D square at A = 6 grows 4.9 % too small.
 - Full runs tested with one precipitate at 128³.
 - Little gain without stiffness contrast: with equal stiffness the solver needs only 2
   iterations.

@@ -1,0 +1,4 @@
+R_cells,analytical_u_interface,solver_u_interface,network_u_interface,solver_vs_analytical_pct,network_vs_analytical_pct,network_vs_solver_pct
+20,0.0714286,0.0686514,0.0690489,1.239,1.097,1.056
+40,0.142857,0.137631,0.138118,3.485,3.175,0.624
+80,0.285714,0.260774,0.260916,14.516,14.368,0.275
