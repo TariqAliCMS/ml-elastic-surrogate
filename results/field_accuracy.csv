@@ -6,13 +6,13 @@ unseen random,2 precipitate(s),56,1.82,
 unseen random,3 precipitate(s),41,2.29,
 unseen random,4 precipitate(s),21,1.93,
 unseen random,5 precipitate(s),20,2.56,
-test-case microstructures,base,6,0.35,0.10
-test-case microstructures,c0_0.25,6,0.37,0.12
-test-case microstructures,c0_0.45,6,0.66,0.25
-test-case microstructures,eps0.002,6,0.40,0.13
-test-case microstructures,eps0.005,6,0.59,0.24
-test-case microstructures,mup1600,6,0.71,0.44
-test-case microstructures,mup8000,6,1.45,0.75
-test-case microstructures,A1.0,6,1.93,1.25
-test-case microstructures,A2.0,6,0.85,0.47
-test-case microstructures,long6000,12,0.56,0.20
+test-case microstructures,base,6,0.60,0.26
+test-case microstructures,c0_0.25,6,0.44,0.19
+test-case microstructures,c0_0.45,6,1.09,0.60
+test-case microstructures,long6000,12,0.95,0.50
+test-case microstructures,eps0.002,6,0.57,0.24
+test-case microstructures,eps0.005,6,0.66,0.28
+test-case microstructures,mup400,6,2.58,1.89
+test-case microstructures,mup8000,6,1.29,0.71
+test-case microstructures,A2.0,6,0.74,0.44
+test-case microstructures,A0.5,6,7.44,6.92

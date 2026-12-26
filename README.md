@@ -28,14 +28,16 @@ in a thin band at the interface (white line). This run was not used for training
 
 ## 1. Summary
 
-- **Elastic field matches theory:** around a spherical inclusion the network agrees with
-  the analytical (Eshelby) solution as well as the solver does.
-- **Stress field:** differs from the solver's by 1.3 %.
+- **One network for all materials:** trained once on Ep/Em 0.5–10 and A 1–3.5; no
+  retraining for a new stiffness, anisotropy or misfit.
+- **Accurate elastic field:** strain error 1.9 % on unseen microstructures; around a
+  spherical inclusion it agrees with the analytical (Eshelby) solution as well as the
+  solver does; stress differs from the solver's by 1.3 %.
 - **Same microstructure:** in 10 full 3D runs never seen in training, the precipitate
   matches the solver to within 1 % of the cells in 7 runs and 2.7 % in all 10.
-- **One network for all materials:** no retraining for a new stiffness, anisotropy or
-  misfit.
-- **About 7× faster** (3.5× to 11.7×).
+- **About 7× faster** (3.5× to 11.7×), more for a stiffer precipitate.
+- **Works for a second code:** a 2D version reproduces the precipitate shapes of a 2D
+  solver, including a circle for isotropic elasticity.
 - **Limit:** at misfit 0.007 the shape is still right but the precipitate grows too
   slowly.
 
@@ -64,17 +66,23 @@ network gives **u** in one pass instead. Everything else in the code stays the s
 5. **Misfit:** elasticity is linear in the misfit, so the output is scaled exactly to any
    misfit.
 
-**Training:** 4300 solver solutions (random microstructures and materials, plus
-snapshots of growing precipitates); loss = error in displacement + error in strain;
-23 minutes on one RTX 3090. Trained at 64³, used at 128³.
+**Training:** 4300 solver solutions: 4000 random microstructures (1–5 particles, sphere
+to near-cube) with random materials (Ep/Em 0.5–10, A 1–3.5, ν 0.2–0.4, misfit 0.003),
+plus 300 snapshots of growing precipitates. Loss = error in displacement + error in
+strain; 23 minutes on one RTX 3090. Trained at 64³, used at 128³.
 
 ## 3. Validation
 
+The network is tested in four steps, from a single elastic solve to a full simulation.
+
 ### (a) Predicted fields
 
-On 200 unseen random microstructures and materials the strain error is 1.9 % and the
-displacement error 1.4 %; on snapshots of growing precipitates with 10 test materials, 0.35–1.9 %
-([results/field_accuracy.csv](results/field_accuracy.csv)).
+- On 200 unseen random microstructures and materials: strain error 1.9 %, displacement
+  error 1.4 %.
+- On snapshots of the growing precipitates of (d): strain error 0.4–1.3 % for the 8
+  materials inside the training range, 2.6 % at Ep/Em = 0.5 (its edge) and 7.4 % at
+  A = 0.5 (outside it).
+- Data: [results/field_accuracy.csv](results/field_accuracy.csv).
 
 ### (b) Spherical inclusion vs analytical solution
 
@@ -96,7 +104,8 @@ is diffuse and the box is periodic; the network reproduces this
 
 Each case is run twice, once with the solver and once with the network, for 3000 steps
 (one run 6000). The base case is c₀ = 0.35, Ep/Em = 5, A = 3.3, misfit 0.003; each other
-case changes one of these. Outlines at the final step, solver red, network black dashed:
+case changes one of these. Ep/Em = 0.5 lies at the edge of the training range and A = 0.5
+outside it. Outlines at the final step, solver red, network black dashed:
 
 <p align="center"><img src="figures/fig2a_outlines_c0_e.png" width="100%"></p>
 <p align="center"><img src="figures/fig2b_outlines_misfit_e.png" width="100%"></p>
@@ -106,11 +115,15 @@ case changes one of these. Outlines at the final step, solver red, network black
 <p align="center"><img src="figures/fig3_radius_d.png" width="100%"></p>
 
 - The final radius agrees to within 1 % in every case (largest 0.8 %, Ep/Em = 10).
-- Cells that differ: 0.2–1.3 % in 8 cases; 2.2 % for A = 0.5 (outside the training range
-  A = 1–3.5) and 2.6 % for the stiffest precipitate.
+- Cells that differ: 0.2–1.3 % in 8 cases; 2.2 % for A = 0.5 and 2.6 % for the stiffest
+  precipitate (Ep/Em = 10).
 - Per-case parameters and data: [results/cases/](results/cases/).
 
 ## 4. Speed
+
+The network costs the same 49 ms per step for every material. The solver needs more
+iterations for a stiffer precipitate (8 per step at Ep/Em = 0.5, 17 at 5, 30 at 10), so
+the speed-up grows with the stiffness difference:
 
 <p align="center"><img src="figures/fig4_speed_table_plain_d.png" width="90%"></p>
 
@@ -120,13 +133,20 @@ Times per step are for the elastic part only; the speed-up is for the whole run
 ## 5. Second solver: 2D anisotropic precipitate shapes
 
 The same idea was applied to a second code: the 2D KKS solver of
-[anisotropic-precipitate-shapes](https://github.com/TariqAliCMS/anisotropic-precipitate-shapes).
-Two 2D networks (4 Fourier layers, 32 channels, 20 Fourier modes kept inside a circle;
-inputs h(φ) and A) were trained on runs with other values of A, all grown from the same
-smooth seed as the test cases: one for the 512² cases (A 0.2–4.5, trained at 128²) and one
-for the 1024² star cases (A 0.5–4.5, c₀ 0.30–0.45, trained at 256²). Every elastic case was
-then rerun with the network in place of the solver. The network output is averaged over the
-8 rotations and mirrors of the square, so the result keeps the 4-fold symmetry of the problem.
+[anisotropic-precipitate-shapes](https://github.com/TariqAliCMS/anisotropic-precipitate-shapes),
+where the elastic anisotropy A sets the precipitate shape (square, rotated square, circle,
+or a four-armed star at high supersaturation). Both phases have the same stiffness there,
+so A is the only material input.
+
+- **Networks:** two 2D networks, 4 Fourier layers, 32 channels, 20 Fourier modes kept
+  inside a circle; inputs h(φ) and A. One for the 512² cases (trained at 128² on
+  A 0.2–4.5) and one for the 1024² star cases (trained at 256² on A 0.5–4.5, c₀ 0.30–0.45;
+  c₀ is called c∞ in that repository).
+- **Training data:** runs with other values of A, all grown from the same smooth seed as
+  the test cases.
+- **Test:** every elastic case of that repository rerun with the network in place of the
+  solver. The network output is averaged over the 8 rotations and mirrors of the square,
+  so the result keeps the 4-fold symmetry of the problem.
 
 <p align="center"><img src="figures/fig8_2d_outlines_solver_vs_network_v2.png" width="100%"></p>
 
@@ -135,8 +155,8 @@ cases of the 2D repository.*
 
 - **All eight cases match:** radius within 0.1–1.0 % of the solver; 0.8–3.2 % of the cells
   differ.
-- **Shape:** A4 0.105 vs 0.109 (square) and −0.102 vs −0.101 (diamond); star arm/face within
-  3 % (A = 3: 2.49 vs 2.56; A = 4: 2.56 vs 2.62).
+- **Shape:** A4 0.105 vs 0.109 (square) and −0.102 vs −0.101 (diamond); star arm/face
+  2.7–4.6 % larger than the solver's (A = 3: 2.49 vs 2.56; A = 4: 2.56 vs 2.62).
 - **A = 1 is a circle:** arm/face 0.99 (solver 1.00), 0.8 % of the cells differ. With A = 1
   the elastic force has no preferred direction, so this is the hardest test of grid bias.
   Two things are needed: training runs grown from a smooth seed (a staircase seed leaves a
@@ -145,7 +165,8 @@ cases of the 2D repository.*
   needs only 2 iterations per step (1.9 ms at 512², 5.6 ms at 1024²). The network is slower
   than that, and the 8-fold averaging multiplies its cost by 8. The gain of Section 4 needs
   a stiffness difference between the phases.
-- Without the 8-fold averaging the radii are the same and 1.1–4.1 % of the cells differ.
+- **Without the 8-fold averaging:** the radii are the same and 1.1–4.1 % of the cells
+  differ.
 
 The figures of the 2D repository remade with the network (elastic cases), both outline comparisons and
 all numbers: [results/2d_precipitate_shapes/](results/2d_precipitate_shapes/).
