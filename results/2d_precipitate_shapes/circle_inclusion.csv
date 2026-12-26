@@ -1,4 +1,4 @@
-R_cells,analytical_u_interface,solver_u_interface,network_u_interface,solver_vs_analytical_pct,network_vs_analytical_pct,network_vs_solver_pct
-20,0.0714286,0.0686514,0.0690489,1.239,1.097,1.056
-40,0.142857,0.137631,0.138118,3.485,3.175,0.624
-80,0.285714,0.260774,0.260916,14.516,14.368,0.275
+R_cells,area_fraction,analytical_infinite_u_interface,analytical_periodic_u_interface,solver_u_interface,network_u_interface,solver_vs_analytical_pct,network_vs_analytical_pct,network_vs_solver_pct
+20,0.00479,0.071429,0.071086,0.068651,0.069049,0.876,1.339,1.056
+40,0.01917,0.142857,0.140118,0.137631,0.138118,0.323,0.659,0.624
+80,0.0767,0.285714,0.2638,0.260774,0.260916,1.008,0.874,0.275

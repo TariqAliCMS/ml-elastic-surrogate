@@ -10,8 +10,8 @@ smooth seed).
 - `field_accuracy_2d.csv`: one elastic solve by solver and network on the same
   microstructure, 4 snapshots per case: displacement, strain, stress and σxx error.
 - `circle_inclusion.csv`: isotropic circle (A = 1, R = 20, 40, 80 cells, 512²): displacement
-  at the interface from theory, solver and network. The analytical column is the
-  infinite-body value; the README figure adds the periodic-box term −f ε_in r.
+  at the interface from theory (infinite body and periodic box), solver and network, and the
+  errors against the periodic-box solution.
 - `ml_vs_solver.csv`: the eight original cases, plain network (`network`) and symmetric
   network (`network_sym`, averaged over the 8 rotations and mirrors of the square).
 - `outlines_symmetric_network_v2.png`, `outlines_plain_network_v2.png`: final outlines of the
