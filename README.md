@@ -10,8 +10,8 @@ solver's microstructure to within 1 % of the cells in most runs, and is 3.5–11
 ## Key results
 
 - **One network for all materials:** Ep/Em 0.5–10 and A 1–3.5, any misfit, no retraining.
-- **Accurate:** strain error 1.9 %, stress error 1.3 %; 10 full 3D runs match the solver
-  to within 2.7 % of the cells.
+- **Accurate:** strain error 1.9 % on 200 unseen microstructures, stress error 1.3 %;
+  10 full 3D runs match the solver to within 2.7 % of the cells.
 - **Fast:** 3.5–11.7× speed-up, larger for stiffer precipitates.
 - **General:** a 2D version reproduces squares, diamonds, circles and stars in 13 of 14 runs.
 

@@ -34,7 +34,7 @@ Cases in `cases/` (each changes one parameter of the base case):
 - `mup400`, `mup8000`: Ep/Em 0.5 and 10;
 - `A2.0`, `A0.5`: A 2 and 0.5, in both matrix and precipitate.
 
-Strong-elasticity cases in `strong_elasticity/` (Section 6 of the main README; the network
+Strong-elasticity cases in `strong_elasticity/` ("Limitations" in the main README; the network
 is outside its reliable range here): all c₀ 0.40, misfit 0.007, ν 0.3, one precipitate of
 initial radius 16 cells, 3000 steps. Same files per case as in `cases/`, plus
 `metrics.csv` with the radius and shape r⟨111⟩/r⟨100⟩ of both runs.
@@ -42,5 +42,6 @@ initial radius 16 cells, 3000 steps. Same files per case as in `cases/`, plus
 - `m_A1`, `m_A2`, `m_A3.3`: A 1, 2 and 3.3 at Ep/Em 5;
 - `m_mu2`, `m_mu10`: Ep/Em 2 and 10 at A 3.3 (Ep/Em 5 is `m_A3.3`).
 
-2D solver (Section 5 of the main README) in `2d_precipitate_shapes/`: the eight elastic cases of
-the anisotropic-precipitate-shapes repository rerun with the 2D network; see its README.
+2D solver ("Second solver" in the main README) in `2d_precipitate_shapes/`: the eight elastic
+cases of the anisotropic-precipitate-shapes repository plus six new cases, rerun with the 2D
+network; see its README.
