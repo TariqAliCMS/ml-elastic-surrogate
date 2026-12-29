@@ -46,7 +46,7 @@ Trained on 4300 solver solutions at 64³, applied at 128³.*
 *Figure 3. Final outlines, solver (red) and network (black dashed). Rows: supersaturation,
 misfit, stiffness ratio, anisotropy.*
 
-<p align="center"><img src="figures/fig04_radius_vs_step.png" width="100%"></p>
+<p align="center"><img src="figures/fig04_radius_growth.png" width="100%"></p>
 
 *Figure 4. Precipitate radius during growth: within 1 % in every case.*
 
@@ -63,31 +63,27 @@ The same approach applied to the 2D solver of
 [anisotropic-precipitate-shapes](https://github.com/TariqAliCMS/anisotropic-precipitate-shapes),
 where the anisotropy A selects a square, diamond, circle or star.
 
-<p align="center"><img src="figures/fig06_2d_errors.png" width="70%"></p>
+<p align="center"><img src="figures/fig06_2d_stress_maps.png" width="100%"></p>
 
-*Figure 6. Strain and stress error of the 2D network (\* above the training range).*
+*Figure 6. σxx for the square and the star: solver, network and difference.*
 
-<p align="center"><img src="figures/fig07_2d_stress_maps.png" width="100%"></p>
+<p align="center"><img src="figures/fig07_2d_outlines_published.png" width="100%"></p>
+<p align="center"><img src="figures/fig08_2d_outlines_new.png" width="100%"></p>
 
-*Figure 7. σxx for the square and the star: solver, network and difference.*
-
-<p align="center"><img src="figures/fig08_2d_outlines_published.png" width="100%"></p>
-<p align="center"><img src="figures/fig09_2d_outlines_new.png" width="100%"></p>
-
-*Figures 8–9. Final outlines of the eight cases of the 2D repository and six new cases:
+*Figures 7–8. Final outlines of the eight cases of the 2D repository and six new cases:
 solver (red), network (black dashed).*
 
-<p align="center"><img src="figures/fig10_2d_shape_growth.png" width="100%"></p>
+<p align="center"><img src="figures/fig09_2d_shape_growth.png" width="100%"></p>
 
-*Figure 10. Shape during growth: A4 (left) and arm/face of the stars (right).*
+*Figure 9. Shape during growth: A4 (left) and arm/face of the stars (right).*
 
 ## Limitations
 
-<p align="center"><img src="figures/fig11a_limit_anisotropy.png" width="100%"></p>
-<p align="center"><img src="figures/fig11b_limit_stiffness.png" width="100%"></p>
-<p align="center"><img src="figures/fig11c_limit_shape_growth.png" width="100%"></p>
+<p align="center"><img src="figures/fig10a_limit_anisotropy.png" width="100%"></p>
+<p align="center"><img src="figures/fig10b_limit_stiffness.png" width="100%"></p>
+<p align="center"><img src="figures/fig10c_limit_shape_growth.png" width="100%"></p>
 
-*Figure 11. Misfit 0.007, more than twice the training value: the shape stays right but the
+*Figure 10. Misfit 0.007, more than twice the training value: the shape stays right but the
 precipitate grows too slowly.*
 
 - Reliable up to misfit 0.005, and to 0.007 only for Ep/Em ≤ 2.
